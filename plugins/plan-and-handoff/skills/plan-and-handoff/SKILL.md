@@ -29,10 +29,21 @@ Honor compatible explicit destinations, then project placement rules, then `plan
 
 Inspect both paths and their ancestors before writing, including dangling links. Preserve user text and old kickoff targets. For collisions or a new iteration, use project versioning or a fresh matching pair such as `csv-export-02`. For an explicit in-place revision, retain user edits and update the pair and kickoff together. Address a write block with the smallest needed permission and report any partial write. Never resolve a handoff by looking for “latest”.
 
+## Plan a separate execution checkout
+
+Apply this workflow to every task, including writing, research and single-file changes. Use only read-only Git checks during planning. Do not initialize Git, create refs or worktrees, stage, commit or perform task work. Record the original root, exact handoff locations, relevant input state, proposed unique task branch and sibling worktree, and task paths relative to the repository. Mark unverified choices as proposals. A non-Git folder can still hold a handoff.
+
+Include the following requirements in **both** the plan and the full prompt. Use the execution instructions in the reference below to make each self-contained.
+
+- At execution the lead verifies the repository, local `main`, relevant inputs, output conflicts in both checkouts and authority for writes. Ask the owner before initializing Git or choosing another repository when needed. Resolve missing bases, differing or untracked inputs and incompatible limits before affected work. An authorized empty project may start with an empty commit.
+- Before task edits create a separate branch from verified local `main` in a dedicated linked worktree. Verify branch, root and base. Read the handoff at its original path even when absent from the linked checkout. Bind all writers, outputs and tests to the linked checkout. Preserve unrelated work.
+- Name the milestone commits, owned paths and checks. At each milestone review changes, stage only intended paths, verify the staged diff and commit on the task branch. Retain SHAs and results. One milestone can suffice.
+- Require a review of the tip, history, diff, checks, risks, local base and confirmed GitHub target. Wait for **one explicit approval** covering local merge into `main` and then pushing `main` to that target. Respect publication bans. Pending or declined, preserve the branch and worktree. Require revalidation, merge verification, a non-force push of only `main`, matching tips and ancestry checks, and safe recovery for drift, conflicts and partial failures.
+
 ## Draft and verify
 
 Read [references/outputs.md](references/outputs.md) now. Use its formats for the saved plan, full execution prompt and short kickoff. Include an explicit parallel execution strategy in every plan and prompt, even when the work must run serially.
 
-Reread the saved artifacts from a fresh executor's perspective. Trace the exact kickoff through the prompt to the plan. Check paths (including spaces), distinguish future outputs, align decisions and limits, verify dependency order and assign every success criterion an observable check and owner. Remove placeholders. Confirm the executor will check current state before writing, reconcile material drift on affected work only and respect authorization boundaries.
+Reread the saved artifacts from a fresh executor's perspective. Trace the exact kickoff through the prompt to the plan. Check paths (including spaces), distinguish future outputs, align decisions and limits, verify dependency order and assign every success criterion an observable check and owner. Check both artifacts for the execution workflow, concrete milestones and approval boundary. Remove placeholders. Confirm the executor will check current state before writing, reconcile material drift on affected work only and respect authorization boundaries.
 
 Return links to the saved plan and prompt (or their sections) and the copyable kickoff. Stop there.
