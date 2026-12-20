@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "plan-and-handoff",
+  "version": "0.1.0",
+  "description": "Clarify a task and save a plan and kickoff prompt for a separate execution session."
+}

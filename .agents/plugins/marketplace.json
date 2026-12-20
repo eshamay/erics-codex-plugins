@@ -1,0 +1,20 @@
+{
+  "name": "erics-codex-plugins",
+  "interface": {
+    "displayName": "Eric’s Codex Plugins"
+  },
+  "plugins": [
+    {
+      "name": "plan-and-handoff",
+      "source": {
+        "source": "local",
+        "path": "./plugins/plan-and-handoff"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
