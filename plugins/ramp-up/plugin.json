@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ramp-up",
+  "version": "0.1.0",
+  "description": "Plan a research-backed learning guide and save a prompt for a fresh session to build a checked knowledge base and practical tutorial."
+}

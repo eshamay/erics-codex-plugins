@@ -3,6 +3,7 @@
 Install individual plugins from one local [marketplace](.agents/plugins/marketplace.json). Each directory in [plugins/](plugins/) is a separate package with its own version.
 
 - [Plan and handoff](plugins/plan-and-handoff/README.md) turns a brief into a plan and a kickoff for a fresh execution session.
+- [Ramp-up](plugins/ramp-up/README.md) prepares a fresh session to research a subject, check a knowledge base and teach from it.
 
 ## Install from a local checkout
 
@@ -15,10 +16,11 @@ codex plugin marketplace list
 codex plugin list --marketplace erics-codex-plugins --available --json
 ```
 
-Check that the marketplace points to this checkout and the available list includes `plan-and-handoff`. Install it explicitly, then start a fresh Codex session to [try the skill](plugins/plan-and-handoff/README.md).
+Check that the marketplace points to this checkout and the available list includes `plan-and-handoff` and `ramp-up`. Run the line for the plugin you want, then start a fresh Codex session and follow its README.
 
 ```sh
 codex plugin add plan-and-handoff@erics-codex-plugins
+codex plugin add ramp-up@erics-codex-plugins
 ```
 
 ## Refresh a plugin
@@ -33,11 +35,11 @@ codex plugin add plan-and-handoff@erics-codex-plugins
 
 ## Add a peer
 
-A second plugin such as `review-notes` belongs beside `plan-and-handoff`.
+Another plugin such as `review-notes` belongs beside `plan-and-handoff`.
 
 1. Create `plugins/review-notes/plugin.json` using the [existing manifest](plugins/plan-and-handoff/plugin.json) as a model. Set the name to `review-notes`, choose an initial version such as `0.1.0` and describe what it does.
 2. Add `plugins/review-notes/skills/review-notes/SKILL.md` with `name` and `description` in the YAML front matter, followed by the skill instructions. Codex discovers the package’s `skills/` directory automatically. Keep its README, references and tests inside the package.
-3. Append a second entry to the [catalog](.agents/plugins/marketplace.json). Copy the first entry’s `source.source` and `policy` fields. Set the name to `review-notes`, choose a category and set `source.path` to `./plugins/review-notes` relative to the repository root.
-4. Run `python3 scripts/validate-plugins.py`. The [validator](scripts/validate-plugins.py) uses only the Python 3 standard library and exits nonzero for an invalid collection. Repeat the available listing above and confirm both plugins appear. Install the new peer with `codex plugin add review-notes@erics-codex-plugins` and exercise its skill in a fresh session.
+3. Append an entry to the [catalog](.agents/plugins/marketplace.json). Copy the first entry’s `source.source` and `policy` fields. Set the name to `review-notes`, choose a category and set `source.path` to `./plugins/review-notes` relative to the repository root.
+4. Run `python3 scripts/validate-plugins.py`. The [validator](scripts/validate-plugins.py) uses only the Python 3 standard library and exits nonzero for an invalid collection. Repeat the available listing above and confirm all plugins appear. Install the new peer with `codex plugin add review-notes@erics-codex-plugins` and exercise its skill in a fresh session.
 
 Keep local handoffs under the root `planning/` directory. Git ignores that directory.
