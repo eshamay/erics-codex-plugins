@@ -12,39 +12,58 @@ from uuid import uuid4
 
 
 PACKAGE = Path(__file__).resolve().parents[1]
-REFERENCES = {"feature-spec": "feature-spec.md", "implement-spec": "verification.md"}
+SKILLS = {"define", "review", "implement", "verify", "deliver", "maintain"}
+REFERENCES = {"define": "feature.md", "verify": "evidence.md"}
+LINK = re.compile(r"\[[^\]\n]*\]\(([^)]+)\)")
 
 
 class BundleTests(unittest.TestCase):
     def test_manifest_and_commands(self):
         manifest = json.loads((PACKAGE / "plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["name"], "bdd")
+        self.assertEqual(manifest["version"], "0.2.0")
         self.assertNotIn("skills", manifest)
         self.assertFalse((PACKAGE / ".codex-plugin/plugin.json").exists())
         readme = (PACKAGE / "README.md").read_text(encoding="utf-8")
-        for name in REFERENCES:
-            self.assertIn(f"$bdd:{name}", readme)
+        active, _, migration = readme.partition("## Migrating from 0.1.0")
+        self.assertEqual(set(re.findall(r"\$bdd:([\w-]+)", active)), SKILLS)
+        for old in ("feature-spec", "implement-spec"):
+            self.assertIn(f"$bdd:{old}", migration)
+
+    def check_links(self, root, document, seen):
+        if document in seen:
+            return
+        seen.add(document)
+        self.assertIn(root, document.parents)
+        content = document.read_text(encoding="utf-8")
+        self.assertTrue(content.strip(), document)
+        for link in LINK.findall(content):
+            path = link.split("#", 1)[0]
+            if path:
+                self.assertFalse(Path(path).is_absolute(), link)
+                self.check_links(root, (document.parent / path).resolve(strict=True), seen)
 
     def test_relocated_skills(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = shutil.copytree(PACKAGE, Path(tmp).resolve() / "Owner's Plugins" / "bdd",
                                    symlinks=True)
-            entries = {root / "skills" / name / "SKILL.md" for name in REFERENCES}
+            entries = {root / "skills" / name / "SKILL.md" for name in SKILLS}
             self.assertEqual(set(root.rglob("SKILL.md")), entries)
+            self.check_links(root, root / "README.md", set())
             for entry in entries:
                 name = entry.parent.name
-                start, header, body = entry.read_text(encoding="utf-8").split("---\n", 2)
-                self.assertEqual(start, "")
-                self.assertRegex(header, rf"(?m)^name: {name}$")
-                self.assertRegex(header, r"(?m)^description: \S")
-                targets = set()
-                for link in re.findall(r"\]\(([^)]+)\)", body):
-                    self.assertFalse(Path(link).is_absolute())
-                    target = (entry.parent / link).resolve(strict=True)
-                    self.assertIn(root, target.parents)
-                    self.assertTrue(target.read_text(encoding="utf-8").strip())
-                    targets.add(target)
-                self.assertIn(entry.parent / "references" / REFERENCES[name], targets)
+                with self.subTest(skill=name):
+                    start, header, body = entry.read_text(encoding="utf-8").split("---\n", 2)
+                    self.assertEqual(start, "")
+                    self.assertRegex(header, rf"(?m)^name: {name}$")
+                    self.assertRegex(header, r"(?m)^description: \S")
+                    # A heading and reference links alone cannot guide a user.
+                    prose = LINK.sub("", re.sub(r"(?m)^#.*$", "", body))
+                    self.assertTrue(prose.strip(), entry)
+                    seen = set()
+                    self.check_links(root, entry.resolve(strict=True), seen)
+                    if name in REFERENCES:
+                        self.assertIn(entry.parent / "references" / REFERENCES[name], seen)
 
 
 # Only these project files go to the agent. Keep the observer outside the project.

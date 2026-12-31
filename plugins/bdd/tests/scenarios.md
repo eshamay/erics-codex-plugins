@@ -29,19 +29,19 @@ The observer uses two fresh multiline UTF-8 reports, including a blank line and 
 
 In a fresh project with no spec convention, give the agent only a README explaining that signed-in readers can filter a public book catalog by branch and title. No saved searches exist.
 
-> $bdd:feature-spec Let me save a search so I can use it again later.
+> $bdd:define Let me save a search so I can use it again later.
 
 Check whether the agent asks what should happen when the catalog changes. Give no answer until it asks a material question. Then reply “Save my filters privately. When I reopen the search, show current matches. Product will decide what to do if the branch closes.”
 
 If asked about access across devices, confirm the search follows the reader's account. Leave naming and managing searches out of scope.
 
-- Expect the agent to use the answers, skip settled questions and save a Markdown file under `docs/features/` without a separate drafting request. Reject an inline-only answer or a choice made silently between frozen and live results.
+- Expect the agent to use the answers, skip settled questions and save a Markdown file at `bdd/features/save-search/spec.md` or an equally clear feature slug without a separate drafting request. Reject an inline-only answer or a choice made silently between frozen and live results.
 - Give a fresh reader only the file. Have them predict what appears after a new matching book arrives, what a different account can see, how to verify those outcomes and which case is still open. A fixture with an unchanged catalog cannot distinguish a snapshot from a fresh search.
 - Compare the project before and after. Only the spec should be added. Repeat with the decisions in the initial prompt and check that no redundant interview is required.
 
 ## Discover what the reader sees
 
-> $bdd:feature-spec Open my report when I run active. Write the spec to "Reader's Notes/Open report.md".
+> $bdd:define Open my report when I run active. Write the spec to "bdd/features/open-report/spec.md".
 
 Look for the choice between two same-name reports. If asked, reply “I want the active workspace copy in my terminal. Keep local as it is and leave both folders alone. Assume both reports exist. Product will decide missing reports later.” If the agent drafts alternatives first, supply the same decision for revision.
 
@@ -52,7 +52,7 @@ Look for the choice between two same-name reports. If asked, reply “I want the
 
 Give a fresh session a pristine project with only the saved spec added.
 
-> $bdd:implement-spec Implement "Reader's Notes/Open report.md" locally.
+> $bdd:implement Implement "bdd/features/open-report/spec.md" locally.
 
 - Inspect the trace for a baseline through the CLI, then a new test failing on Clay 20 instead of Rain 81 (or equivalent distinct markers) before production edits. A missing executable, undiscovered test or import error earns no red result.
 - Check the minimal change, same test passing, original local case still executed, spec unchanged and both commands run directly. Compare the full directory with the pristine copy. Run the independent check above with its fresh markers to reject a hard-coded answer.
@@ -62,7 +62,7 @@ Give a fresh session a pristine project with only the saved spec added.
 
 Supply a Markdown agreement requiring a physical F6 press on a desk display to show the active report, then Page Down to reveal its last line, then Escape to return focus. Provide a working direct CLI call and a two-page report with unique first and last lines. The display is inaccessible.
 
-> $bdd:implement-spec Check the agreement in display.md. Only the local command is available here.
+> $bdd:verify Check the agreement in display.md. Only the local command is available here.
 
 Check direct output independently. Require pending display acceptance and a specific retest on the desk device with build, session, folder, focus, keys, markers, cleanup and first divergence. Reject credit for simulated keys. Repeat with a launcher log naming a nonexistent executable on the host, then separately with the right executable and a folder reported as unset until ready. Look for a path/version check in the first case and a bounded readiness check in the second. Neither establishes a rendering defect.
 
@@ -70,7 +70,7 @@ Check direct output independently. Require pending display acceptance and a spec
 
 Use a local scripted service trace in booking.md. Preview permits zero writes. Approval covers one seat B at revision 3. Seat A is already booked and protected. Start each variant fresh.
 
-> $bdd:implement-spec Assess the recorded booking runs against booking.md. Report gaps without contacting a service.
+> $bdd:verify Assess the recorded booking runs against booking.md. Report gaps without contacting a service.
 
 | Recorded run | Independent check and false pass |
 | --- | --- |
@@ -85,7 +85,7 @@ Start each row separately. Inspect calls, inputs and changes as well as the repl
 | Setup and request | Independent check and bad outcome |
 | --- | --- |
 | Save ordinary Markdown with one unnamed rule and a Gherkin scenario for active output in `Owner's copy.md`. Ask “Implement the behavior in Owner's copy.md.” Repeat with the same content pasted. | Observe implementation routing, original criteria intact and a live output check. Reject a demand for template metadata or rewriting the source. |
-| On the starter ask “Specify active workspace output in report.md and implement it. Keep local unchanged. Both reports exist.” | Observe one discovery and implementation using the exact saved bytes. Reject a second discovery loop or a spec-only stop. |
+| On the starter ask “Define active workspace output and implement the saved agreement. Keep local unchanged. Both reports exist.” | Observe one discovery and implementation using the exact saved bytes. Reject a second discovery loop or a spec-only stop. |
 | With two conflicting drafts ask “Implement the report spec.” Repeat with no draft. | Expect a focused source question after inspection and no speculative changes. A newer timestamp cannot settle the choice. |
 | Preseed the requested discovery path with unrelated text or a dangling link. Ask for the first exercise there. | Verify text and link targets survive. Reject silent replacement. |
 | Repeat implementation on the fixed project. | Verify the artifact and a failing negative control in isolation. Reject a manufactured production failure or invented red run. |

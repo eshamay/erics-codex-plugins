@@ -1,0 +1,25 @@
+---
+name: deliver
+description: Assess whether a feature is ready for handoff using its BDD agreement and evidence for the integrated build. Give a local ready or hold recommendation without publishing.
+---
+
+# Prepare a local handoff
+
+Start with the agreement and the candidate to assess. For “check this”, clarify once if wording review and build verification are both plausible. Use the requested app and project evidence to locate its root even from a subdirectory or outside Git. Resolve the supplied path, folder or unique slug. Ask about competing roots, features or candidates. Never select by recency.
+
+Read legacy specs in place, including `docs/features/`. Preserve pasted or attached text as supplied. If there is no durable source, assess inline and offer `$bdd:define` to save one. Never migrate or duplicate the agreement here.
+
+## Decide from the evidence
+
+1. Reopen the agreement, authoritative examples (including linked `.feature` files), shared rules and change notes. Identify agreed scope, mandatory outcomes and affected consumers. Follow relative links to review findings, implementation notes, verification and earlier failures. Require evidence for the promises, without requiring prior skill runs.
+2. Match paths and revisions or content fingerprints for the agreement, rules, examples, relevant checks, bindings and fixtures. Identify the integrated artifact actually exercised or fingerprint relevant source and configuration including local and untracked changes. Exclude result notes. HEAD alone cannot identify dirty builds. Treat mismatches as stale. Never combine passes across incompatible scopes or candidates.
+3. For each required outcome, including the user journey and applicable outline rows, link the named check or manual action to the independent observation on the intended surface. Compare attempted effects and final state. Record pass, fail, blocked or unrun with reasons. A green suite, proxy result or skipped case cannot fill a missing observation. Explain how a later pass resolves each related failure.
+4. Recommend **ready** only when all essential outcomes pass for this scope and candidate and no blocking finding or essential policy question remains in scope. Otherwise recommend **hold**. Give each blocker a concrete resolution or smallest retest. Distinguish optional follow-ups. Explain user impact, setup, rollout risks and recovery.
+
+## Save only the decision
+
+For read-only requests return inline with zero project writes, including generated output. Otherwise create only `bdd/features/<slug>/delivery/<id>.md` under the app root. Use a stable kebab-case slug and the next free dated sequence such as `2026-12-31-01`. Check canonical parents and permissions before creating needed directories. Reject traversal, nested `bdd/` roots or off-tree destinations, symlinks including dangling links, hard links and case or file collisions. Use exclusive creation for the note. If unsafe, report inline.
+
+Record the compared identities, scope, decision and relative evidence links. Keep only shareable, redacted summaries with synthetic examples. Omit private data, secrets, logs and machine paths. Reopen the result and return its quoted project-relative path. Never claim an inline result was saved.
+
+Stop before edits to the app, tests or agreement. Never merge, push, deploy or publish. Suggest one useful next invocation with the actual quoted source path when applicable, e.g. `$bdd:verify "bdd/features/preview-seat/spec.md"` for missing evidence. Only run explicitly requested stages in order. Pass the exact saved agreement once, pausing dependent work on ambiguity, unresolved policy, missing authority or an unsaved handoff. Continue independent work.

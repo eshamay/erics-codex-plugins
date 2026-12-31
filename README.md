@@ -2,7 +2,7 @@
 
 Install individual plugins from one local [marketplace](.agents/plugins/marketplace.json). Each directory in [plugins/](plugins/) is a separate package with its own version.
 
-- [BDD](plugins/bdd/README.md) turns a brief into observable acceptance examples with `$bdd:feature-spec` and implements the agreed behavior with `$bdd:implement-spec`.
+- [BDD](plugins/bdd/README.md) helps you agree on examples with `$bdd:define`, challenge them with `$bdd:review`, change the app with `$bdd:implement`, check a build with `$bdd:verify`, assess readiness with `$bdd:deliver` and trace rule changes with `$bdd:maintain`.
 - [Excalidraw](plugins/excalidraw/README.md) draws editable diagrams and hand-sketched SVGs with `$excalidraw:excalidraw-diagrams`.
 - [Plan and handoff](plugins/plan-and-handoff/README.md) turns a brief into a plan and a kickoff for a fresh execution session.
 - [Ramp-up](plugins/ramp-up/README.md) gives experienced developers a narrative introduction to an unfamiliar topic. Use `$ramp-up:ramp-up` for the tutorial and `$ramp-up:challenge` for separate follow-up practice.

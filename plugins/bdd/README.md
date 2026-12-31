@@ -1,64 +1,87 @@
-# BDD
+# BDD for Codex
 
-Use behavior-driven development to agree on what someone should observe and then check the product against that agreement.
+Start with one example of what a person should be able to do. Save it in the app and give a teammate the path. Each skill can work alone, even without Git, a test runner or a prior conversation.
 
-- `$bdd:feature-spec` takes a feature idea in plain language, asks questions when the answers would change the requirements and saves a BDD spec file. A spec-only request stops before implementation.
-- `$bdd:implement-spec` takes an existing agreement, reproduces the behavior, adds a failing example where possible, implements the change and checks the original journey. Give it a path, pasted spec, attachment or clear reference. Existing Markdown works without special headings or IDs.
+| I want to… | Ask Codex | Result in `bdd/features/<slug>/` |
+| --- | --- | --- |
+| Turn an idea or bug into an agreement | `$bdd:define` | `spec.md` with examples, decisions and checks |
+| Find loopholes in the wording | `$bdd:review` | Counterexamples in `reviews/` |
+| Change behavior or add tests for an agreed example | `$bdd:implement` | Authorized app and test changes, developer checks in `implementation/` |
+| Check a build without fixing it | `$bdd:verify` | Independent observations in `verification/` |
+| Decide whether a teammate can accept the result | `$bdd:deliver` | Local ready or hold recommendation in `delivery/` |
+| Trace the impact of a changed rule | `$bdd:maintain` | Revisions and retests in `changes/`, rule edits only with permission |
 
-## Start with a feature idea
+Use the qualified commands above. There’s no bare `$bdd` command. If “check this” could mean reviewing wording or exercising a build, specify which. Add “Report inline, no writes” to leave the project untouched, including generated reports and caches.
+
+## Start in your app
 
 ```text
-$bdd:feature-spec Add a way to find books near me at the library kiosk.
+$bdd:define Let members hold the last seat while they look at Tuesday's workshop.
 ```
 
-If the only copy is across town, should it appear in the results? Your answer determines whether “near me” means the nearest available copy or only copies at a selected branch.
+Can Lee still book while Sam is looking? Suppose the organizer says yes. Sam can preview the seat. Only confirmation may request a reservation. If Lee gets there first, show Sam that Tuesday is full. Never switch Sam to Wednesday.
 
-The skill saves a Markdown file using the project's convention or `docs/features/<short-slug>.md`. It returns the actual path. The [worked example](skills/feature-spec/references/feature-spec.md#worked-example-from-a-feature-prompt) follows the reader's answer through the story, examples, Gherkin and checks. If the prompt already settles the decisions, the skill goes straight to drafting.
+The first definition needs only **`bdd/features/preview-seat/spec.md`**. It explains the member’s goal, distinguishes agreed scope from open policy and describes how to observe each outcome. The [feature guide](skills/define/references/feature.md) shows how to turn answers into examples.
 
-## Install from a local checkout
+Give another session the actual path returned by Codex. These are separate requests.
 
-Run these commands from the **collection root**. Register the checkout once. If the marketplace is already listed, confirm its path before skipping the add step.
+```text
+$bdd:review "bdd/features/preview-seat/spec.md" Could a forbidden reservation slip through?
+$bdd:implement "bdd/features/preview-seat/spec.md" Implement the agreed preview locally.
+$bdd:verify "bdd/features/preview-seat/spec.md" Check the current build with two members.
+$bdd:deliver "bdd/features/preview-seat/spec.md" Assess this build for handoff.
+$bdd:maintain "bdd/features/preview-seat/spec.md" Offer a waitlist when full. Show the impact before editing.
+```
+
+You can also ask “Define this, then implement the saved agreement locally.” Only requested stages run, in order, with the exact saved file passed on once. An unsaved handoff, uncertain target, missing permission or open policy pauses dependent work. For tests only, say so when requesting implementation. For a new app, first agree on a small journey someone can try. Verification needs a working entry point.
+
+## Where the project keeps its history
+
+Use the actual app root, even when working in `src/`. Choose a stable kebab-case slug independent of the title. Resolve multiple roots, case variants or matching features before saving. Never pick the newest file. A larger project might grow this tree over time.
+
+```text
+my-app/
+  docs/                       General documentation
+  src/                        Product code
+  tests/                      Ordinary project tests
+  bdd/
+    README.md                 Optional navigation
+    shared/
+      glossary.md
+      rules/capacity.md       One owner and authoritative rule when reused
+    features/preview-seat/
+      spec.md
+      reviews/2026-12-31-01.md
+      checks/                 Dedicated scenarios and bindings
+      fixtures/               Synthetic BDD data
+      implementation/2026-12-31-01.md
+      verification/2026-12-31-01.md
+      verification/2026-12-31-02.md
+      delivery/2026-12-31-01.md
+      changes/2027-01-08-01.md
+```
+
+- Create only what the request needs. Use relative links such as `../../shared/rules/capacity.md` from the spec. If a `.feature` file owns the examples, link it once. Reuse existing bindings. Confirm the runner discovers each new case under `checks/` and runs each bound step. Otherwise use a native behavior test or document a manual check. A Markdown example alone supplies no execution evidence.
+- Save each result under a fresh date and sequence. Reopen it and return the quoted project-relative path. Link earlier failures and explain what changed. Match the spec, shared rules, authoritative examples, checks, inputs and running artifact to revisions or fingerprints, including local edits. Exclude result notes from build fingerprints. Recheck dependencies when resuming. A commit alone misses uncommitted changes.
+- Keep all new BDD files under the app’s `bdd/`, including dedicated reports and attachments. Disable or redirect runner output that would escape. Check real parents, permissions, traversal, collisions and links including dangling and hard links. Reject unsafe destinations, including a requested fallback in `docs/`. Offer an in-tree path or answer inline.
+- Assume a public clone. Save synthetic inputs and redacted observations. Omit secrets, personal details, transcripts, machine paths, raw logs and private screenshots. Ignore rules cannot protect tracked data. Check that a teammate can retrieve each linked file. Describe gaps when evidence cannot safely be shared.
+
+## Install or refresh
+
+From the collection root, register the checkout once. Skip registration if the marketplace already points there.
 
 ```sh
 python3 scripts/validate-plugins.py
-python3 -m unittest discover -s plugins/bdd/tests -p 'test_*.py' -v
 codex plugin marketplace add "$PWD"
 codex plugin marketplace list
 codex plugin list --marketplace erics-codex-plugins --available --json
 codex plugin add bdd@erics-codex-plugins
 ```
 
-Look for `bdd` in the available list before installing. Start a fresh Codex session in the project you want to work on. The bundle tests check packaging, relocated links and a deliberately faulty sample. Use the [acceptance exercises](tests/scenarios.md) to assess actual skill behavior.
+For an upgrade, run `codex plugin remove bdd@erics-codex-plugins` before the add command. Check the installed version with `codex plugin list --marketplace erics-codex-plugins --json` and start a fresh session in your app. See the [acceptance exercises](tests/scenarios.md) for offline checks and separate routing trials.
 
-## Try a handoff
+## Migrating from 0.1.0
 
-In the [disposable report project](tests/scenarios.md#prepare-a-report-project), ask for a spec.
+Version 0.2.0 changes the commands without aliases. Replace `$bdd:feature-spec` with `$bdd:define`. Replace `$bdd:implement-spec` with `$bdd:implement` for changes or `$bdd:verify` for checks.
 
-```text
-$bdd:feature-spec When I run active, show the workspace report in my terminal. Keep local showing the client copy. Both files exist and neither may change. Leave missing files open for Product. Save to "Reader's Notes/Open report.md".
-```
-
-Read the saved file. You should be able to tell which copy opened even though both files are called `report.txt`. In this project, active should print `Rain 81` and local should still print `Clay 20`. A successful exit alone could hide a mix-up.
-
-Start a new session in the same project and give it just the file.
-
-```text
-$bdd:implement-spec Implement "Reader's Notes/Open report.md" locally.
-```
-
-Check the reported failure against the first run, compare the same test after the change and run both modes yourself.
-
-```sh
-python3 report.py work client active
-python3 report.py work client local
-python3 -m unittest -v
-```
-
-For a single session, append “Then implement the saved spec locally” to the first request. Discovery runs once. The implementation uses that exact agreement.
-
-## Limits and troubleshooting
-
-- If the skill is missing or stale, verify the registered checkout and installed version. Codex caches plugins. Follow the collection's refresh steps with `bdd@erics-codex-plugins` and start a fresh session.
-- If two specs fit, supply the exact quoted path. Choose a free destination for a new draft or explicitly request a revision of an existing file.
-- Gherkin remains a manual check until a runner executes bound steps. Use the project's existing test tools. No particular framework or hosted service is required.
-- If a device or permission is missing, review the remaining manual steps. A passing command cannot establish what appeared on someone else's screen. A request to write or implement a spec grants no authority to deploy, publish, pay or contact others.
+Keep existing Markdown, including `docs/features/`, in place. Supply the quoted path, unique slug, feature folder, attachment or pasted text. There are no required IDs or headings. Agree on a safe feature folder for new notes. If the input exists only in chat, ask to save it through define for a durable handoff. Only an explicit migration moves the original into `bdd/`, repairs authorized links and designates one canonical file. Preserve the original on conflict.
