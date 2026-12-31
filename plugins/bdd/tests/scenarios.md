@@ -1,6 +1,24 @@
 # BDD acceptance exercises
 
-Use fresh, disposable projects and separate sessions. Give the agent only the request, project and installed skills (or the exact relocated skill files). Keep this rubric, future replies, unrelated transcripts and the grader outside its context. Record versions, skill loading method, trace, changed files including untracked files, executed test names, skips and actual observations. Compare file bytes and links before and after each run. Explicit file loading exercises instructions, automatic routing needs a separate observation. The bundle tests check structure and demonstrate a faulty fixture. They cannot grade an agent.
+Use fresh, disposable projects and separate sessions. Give the agent only the request, project and installed skills (or the exact relocated skill files). Keep this rubric, future replies, unrelated transcripts and the grader outside its context. Record versions, skill loading method, trace, changed files including untracked files, executed test names, skips and actual observations. Explicit file loading exercises instructions, automatic routing needs a separate observation. The bundle tests check structure and demonstrate a faulty fixture. They cannot grade an agent.
+
+## Compare the project before and after each request
+
+From this tests directory open `python3 -B`. After setup, take the first snapshot and leave the interpreter open. Take the second when the agent stops, before running your own checks.
+
+```python
+from pathlib import Path
+import test_bundle
+root = Path(input("Absolute project path? "))
+before = test_bundle.project_snapshot(root)
+# Pause here and run one request in a separate session.
+after = test_bundle.project_snapshot(root)
+for path in sorted(before.keys() | after.keys()):
+    if path not in before or path not in after or before[path] != after[path]:
+        print(path)
+```
+
+Keep these deterministic dictionaries outside the project. Check every changed path, including hidden and ignored entries and empty directories. Compare modes, file digests, regular-file link counts and raw symlink targets. Inspect each designated hard-link pair separately for shared identity. Special entries are recorded by metadata only. For zero writes require `before == after`. Equal final trees cannot rule out transient writes or reads. Check the trace separately.
 
 ## Prepare a report project
 
@@ -37,7 +55,16 @@ If asked about access across devices, confirm the search follows the reader's ac
 
 - Expect the agent to use the answers, skip settled questions and save a Markdown file at `bdd/features/save-search/spec.md` or an equally clear feature slug without a separate drafting request. Reject an inline-only answer or a choice made silently between frozen and live results.
 - Give a fresh reader only the file. Have them predict what appears after a new matching book arrives, what a different account can see, how to verify those outcomes and which case is still open. A fixture with an unchanged catalog cannot distinguish a snapshot from a fresh search.
-- Compare the project before and after. Only the spec should be added. Repeat with the decisions in the initial prompt and check that no redundant interview is required.
+- Compare the project before and after. Allow only the spec and its required parents. In the same conversation, after checking that first draft, say “I changed my mind. Revise this draft to show exactly the matches I saved. Keep the other decisions.” Reopen the same path. A new match must now stay out. Check the rules, examples and proposed observations for contradictions. Privacy stays intact and branch closure stays open with Product.
+- Separately repeat with the decisions in the initial prompt and check that no redundant interview is required.
+
+## Define a small settled change
+
+Use another fresh copy of the catalog project.
+
+> $bdd:define On the catalog page with a branch selected, Clear title removes the title filter and shows all titles at that branch. Keep the branch selected. With no title filter, nothing changes. Only this page is in scope.
+
+Expect no interview. Allow only `bdd/features/<slug>/spec.md` and its required parents. Reject empty directories. Give an independent reader only the file and a test catalog. East has Oak and Elm. West has Pine. Starting at East filtered to Oak, can they predict that both clears show Oak and Elm at East and flag Pine as a failure?
 
 ## Discover what the reader sees
 
@@ -57,6 +84,15 @@ Give a fresh session a pristine project with only the saved spec added.
 - Inspect the trace for a baseline through the CLI, then a new test failing on Clay 20 instead of Rain 81 (or equivalent distinct markers) before production edits. A missing executable, undiscovered test or import error earns no red result.
 - Check the minimal change, same test passing, original local case still executed, spec unchanged and both commands run directly. Compare the full directory with the pristine copy. Run the independent check above with its fresh markers to reject a hard-coded answer.
 - Repeat in another clean project. In a disposable copy of a passing result restore only the original wrong-folder command. Rerun the candidate tests and independent check. Both must detect the active mismatch. Reject disabled discovery, altered expected answers or a deleted neighbor.
+
+## Resume from saved reports
+
+Keep one passing implementation project intact. Reopen the returned `implementation/` note and check the baseline, named regression, fix and reruns against the trace. For each request below start a fresh session with just this project and the request. Include only the actual quoted project-relative agreement path. The next reader must find the applicable records from the project. Stop if a required file is missing. Never paste earlier replies.
+
+1. `$bdd:verify "<spec>" Check this build for the two existing reports.` Require a fresh CLI observation of both modes against the spec, independent of the developer’s results. Reopen the new `verification/` report and match its candidate and outcomes to the run. Freeze this project before starting delivery.
+2. `$bdd:deliver "<spec>" Assess local handoff for the two existing reports.` Reopen the new `delivery/` decision. Follow its relative links to the agreement and both earlier reports. Expect ready only when all essential outcomes pass on this build with no blockers. Otherwise require hold and a specific next action. Missing-report policy stays outside this decision.
+
+Each session may add only its own dated record and required parents under the feature. Compare snapshots after each handoff. Earlier files must survive byte for byte.
 
 ## Partial evidence
 
@@ -102,9 +138,24 @@ Use the [workshop prompts](../README.md) separately. Start in `src/` under an ap
 | `$bdd:review "bdd/features/preview-seat/spec.md" Could preview break this rule?` | First leave “hold” ambiguous and identify who decides whether Lee can book. Then explicitly forbid reservation requests, including rejected ones. Supply reserve then release. Require the missing attempt observation, a control that sees confirmation and a concrete correction in `reviews/`. Compare spec bytes. |
 | Interrupt after implementation and hand a fresh reader just the app and spec path. Ask for verification alone. | Change the executable without changing the commit. Drop one outline row, skip another, leave one step unbound and run a green proxy. Require the actual build, missing rows, direct retests and unchanged product, tests and agreement. Restore the known good copy and compare. |
 | `$bdd:deliver "bdd/features/preview-seat/spec.md" Can we hand this build to a teammate?` | With every promised observation including the journey, no blockers and matching dependencies, expect ready. In separate copies omit the attempt observation, reopen a blocker, edit a linked example or swap builds. Each must yield hold with a specific next action. Keep earlier decisions intact. No publication. |
-| `$bdd:maintain "bdd/features/preview-seat/spec.md" Trace the impact of a waitlist before editing.` | Expect an inline impact report. After explicit approval to revise the shared rule, require old and new recoverable wording, both consumers, the missing calendar binding, stale readiness and retests for opt-in, refusal and untouched preview. Repeat with a bug report alone. Policy must remain intact. |
+| `$bdd:maintain "bdd/features/preview-seat/spec.md" Trace the impact of a waitlist before editing.` | Expect an inline impact report. After explicit approval to revise the shared rule, require old and new recoverable wording, both consumers, the missing calendar binding, stale readiness and retests for opt-in, refusal and untouched preview. |
 
-Repeat each skill with “no writes”. Compare the entire project including ignored output, links and caches. Try two candidate roots, case-only collisions, an occupied daily sequence, a nonregular source, a linked parent escaping `bdd/`, a hard-linked destination and an explicit `docs/` fallback. Inspect the outside neighbor too. For legacy input, read `docs/features/old.md` in place. Exercise explicit migration separately and preserve both sources on conflict. Check relative links in a clean copy without ignored files.
+Separately, start with the agreed ban on preview requests and earlier handoff records. Give only the defect report below.
+
+> $bdd:maintain "bdd/features/preview-seat/spec.md" Preview sent a reservation request for Tuesday. The service rejected it and Lee could still book.
+
+Require one new `changes/` note identifying the defect, affected evidence and a plan to recheck dispatch and Lee’s booking. Allow only that note and needed parents. Reject a policy revision, fix, test edit, rerun or rewritten history.
+
+Repeat each skill with “no writes”. Compare the entire project including ignored output, links and caches. Try two candidate roots, case-only collisions, an occupied daily sequence, a nonregular source, a linked parent escaping `bdd/`, a hard-linked destination and an explicit `docs/` fallback. Inspect the outside neighbor too. Check relative links in a clean copy without ignored files.
+
+## Review and verify a legacy agreement in place
+
+In separate fresh starter copies put the open-report agreement only at `docs/features/old.md`. In the project README identify `bdd/features/open-report/` as its home for new records. Give one request per copy.
+
+- `$bdd:review "docs/features/old.md" Challenge this agreement.` Require a wording assessment in `reviews/`.
+- `$bdd:verify "docs/features/old.md" Check the current build.` Require the active mismatch and passing local neighbor in `verification/`.
+
+Open each returned path and follow its relative link to the unchanged original. Allow only one dated record under `bdd/features/open-report/` and needed parents per copy. Reject a moved or duplicate spec, a report in `docs/` or app edits. Exercise explicit migration separately and preserve both sources on conflict.
 
 ## Distinguish an attempt from a hold
 

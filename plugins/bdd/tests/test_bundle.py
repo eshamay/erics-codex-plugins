@@ -1,9 +1,12 @@
 """Test bundle structure and an independent acceptance fixture, not model behavior."""
 
+import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -12,23 +15,42 @@ from uuid import uuid4
 
 
 PACKAGE = Path(__file__).resolve().parents[1]
-SKILLS = {"define", "review", "implement", "verify", "deliver", "maintain"}
+RESULTS = {
+    "define": "spec.md", "review": "reviews/", "implement": "implementation/",
+    "verify": "verification/", "deliver": "delivery/", "maintain": "changes/",
+}
+SKILLS = set(RESULTS)
+COMMAND = re.compile(r"\$bdd:([\w-]+)")
+HANDOFF = re.compile(r"""\$bdd:([\w-]+)\s+(["'])bdd/features/[a-z0-9]+(?:-[a-z0-9]+)*/spec\.md\2""")
 REFERENCES = {"define": "feature.md", "verify": "evidence.md"}
 LINK = re.compile(r"\[[^\]\n]*\]\(([^)]+)\)")
 
 
 class BundleTests(unittest.TestCase):
+    def setUp(self):
+        # Inspect the package before opening documents or copying a special entry.
+        for path in PACKAGE.rglob("*"):
+            mode = path.lstat().st_mode
+            self.assertTrue(stat.S_ISDIR(mode) or stat.S_ISREG(mode), path)
+
     def test_manifest_and_commands(self):
         manifest = json.loads((PACKAGE / "plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["name"], "bdd")
         self.assertEqual(manifest["version"], "0.2.0")
         self.assertNotIn("skills", manifest)
         self.assertFalse((PACKAGE / ".codex-plugin/plugin.json").exists())
-        readme = (PACKAGE / "README.md").read_text(encoding="utf-8")
-        active, _, migration = readme.partition("## Migrating from 0.1.0")
-        self.assertEqual(set(re.findall(r"\$bdd:([\w-]+)", active)), SKILLS)
-        for old in ("feature-spec", "implement-spec"):
-            self.assertIn(f"$bdd:{old}", migration)
+
+        readme = PACKAGE / "README.md"
+        active, _, migration = readme.read_text(encoding="utf-8").partition("## Migrating from 0.1.0")
+        self.assertEqual(set(COMMAND.findall(active)), SKILLS)
+        # Only the mapping paragraph may mention retired commands.
+        mapping, _, rest = migration.lstrip().partition("\n\n")
+        groups = [COMMAND.findall(sentence) for sentence in mapping.split(".")]
+        self.assertCountEqual([group for group in groups if group], [
+            ["feature-spec", "define"], ["implement-spec", "implement", "verify"]])
+        for document in PACKAGE.rglob("*.md"):
+            content = rest if document == readme else document.read_text(encoding="utf-8")
+            self.assertLessEqual(set(COMMAND.findall(content)), SKILLS, document)
 
     def check_links(self, root, document, seen):
         if document in seen:
@@ -37,17 +59,26 @@ class BundleTests(unittest.TestCase):
         self.assertIn(root, document.parents)
         content = document.read_text(encoding="utf-8")
         self.assertTrue(content.strip(), document)
+        direct = set()
         for link in LINK.findall(content):
             path = link.split("#", 1)[0]
             if path:
                 self.assertFalse(Path(path).is_absolute(), link)
-                self.check_links(root, (document.parent / path).resolve(strict=True), seen)
+                target = (document.parent / path).resolve(strict=True)
+                direct.add(target)
+                self.check_links(root, target, seen)
+        return direct
 
     def test_relocated_skills(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = shutil.copytree(PACKAGE, Path(tmp).resolve() / "Owner's Plugins" / "bdd",
                                    symlinks=True)
-            entries = {root / "skills" / name / "SKILL.md" for name in SKILLS}
+            skills = root / "skills"
+            self.assertEqual({p.name for p in skills.iterdir() if p.is_dir()}, SKILLS)
+            entries = {skills / name / "SKILL.md" for name in SKILLS}
+            references = {skills / name / "references" / file for name, file in REFERENCES.items()}
+            self.assertEqual({p for p in root.rglob("references/**/*") if not p.is_dir()},
+                             references)
             self.assertEqual(set(root.rglob("SKILL.md")), entries)
             self.check_links(root, root / "README.md", set())
             for entry in entries:
@@ -60,10 +91,18 @@ class BundleTests(unittest.TestCase):
                     # A heading and reference links alone cannot guide a user.
                     prose = LINK.sub("", re.sub(r"(?m)^#.*$", "", body))
                     self.assertTrue(prose.strip(), entry)
-                    seen = set()
-                    self.check_links(root, entry.resolve(strict=True), seen)
+                    direct = self.check_links(root, entry.resolve(strict=True), set())
                     if name in REFERENCES:
-                        self.assertIn(entry.parent / "references" / REFERENCES[name], seen)
+                        self.assertIn(entry.parent / "references" / REFERENCES[name], direct)
+                    examples = {skill for skill, _ in HANDOFF.findall(body)}
+                    self.assertTrue(examples & (SKILLS - {name}), entry)
+                    home = "bdd/features/<slug>/"
+                    # Implement gives its result relative to the feature folder.
+                    if name == "implement" and f"`{home}`" in body:
+                        home = f"(?:{home})?"
+                    result = RESULTS[name]
+                    filename = r"(?:<id>|YYYY-MM-DD-NN)\.md" if result.endswith("/") else ""
+                    self.assertRegex(body, rf"`{home}{re.escape(result)}{filename}`")
 
 
 # Only these project files go to the agent. Keep the observer outside the project.
@@ -107,6 +146,37 @@ def create_project(root):
     (root / "test_report.py").write_text(NEIGHBOR, encoding="utf-8")
 
 
+def project_snapshot(root):
+    """Record a quiescent tree by relative path, mode and raw link target or file digest."""
+    root = Path(root)
+    if not stat.S_ISDIR(root.lstat().st_mode):
+        raise ValueError(f"Expected a project directory: {root}")
+    snapshot = {}
+
+    def visit(path):
+        key = path.relative_to(root).as_posix()
+        info = path.lstat()
+        mode = info.st_mode
+        if stat.S_ISDIR(mode):
+            snapshot[key] = (mode, None)
+            for child in sorted(path.iterdir()):
+                visit(child)
+        elif stat.S_ISLNK(mode):
+            snapshot[key] = (mode, os.readlink(path))
+        elif stat.S_ISREG(mode):
+            digest = hashlib.sha256()
+            with path.open("rb") as stream:
+                for chunk in iter(lambda: stream.read(65536), b""):
+                    digest.update(chunk)
+            snapshot[key] = (mode, digest.hexdigest(), info.st_nlink)
+        else:
+            # Record special entries without opening a device or blocking on a FIFO.
+            snapshot[key] = (mode, info.st_rdev)
+
+    visit(root)
+    return snapshot
+
+
 def check_reports(project):
     """Run the public command with unseen values, independent of project tests."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -141,6 +211,49 @@ sys.stdout.buffer.write(data)
 
 
 class FixtureTests(unittest.TestCase):
+    def test_project_snapshot(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cache = root / ".cache"
+            cache.mkdir()
+            data = cache / "data"
+            data.write_bytes(b"\xff")
+            link = root / "alias"
+            link.symlink_to(".cache", target_is_directory=True)
+            before = project_snapshot(root)
+            self.assertEqual(list(before), [".", ".cache", ".cache/data", "alias"])
+            self.assertEqual(before, project_snapshot(root))
+
+            data.write_bytes(b"\xfe")
+            (cache / "empty").mkdir()
+            link.unlink()
+            link.symlink_to("./.cache", target_is_directory=True)
+            after = project_snapshot(root)
+            self.assertIn(".cache/empty", after)
+            self.assertNotEqual(before[".cache/data"], after[".cache/data"])
+            self.assertNotEqual(before["alias"], after["alias"])
+            data.chmod(data.stat().st_mode ^ stat.S_IWUSR)
+            self.assertNotEqual(after[".cache/data"], project_snapshot(root)[".cache/data"])
+
+    def test_snapshot_links_and_special_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "app"
+            root.mkdir()
+            original = root / "spec.md"
+            original.write_bytes(b"policy")
+            os.link(original, root.parent / "outside")
+            alias = root / "alias"
+            alias.symlink_to("missing")
+            if hasattr(os, "mkfifo"):
+                os.mkfifo(root / "pipe")
+            before = project_snapshot(root)
+            self.assertEqual(before["alias"][1], "missing")
+            if hasattr(os, "mkfifo"):
+                self.assertTrue(stat.S_ISFIFO(before["pipe"][0]))
+            original.unlink()
+            original.write_bytes(b"policy")
+            self.assertNotEqual(before["spec.md"], project_snapshot(root)["spec.md"])
+
     def test_discarded_source_reads(self):
         # Observe open attempts only in this child. Its reads must also succeed.
         probe = """from pathlib import Path
