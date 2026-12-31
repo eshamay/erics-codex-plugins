@@ -36,7 +36,7 @@ class BundleTests(unittest.TestCase):
     def test_manifest_and_commands(self):
         manifest = json.loads((PACKAGE / "plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["name"], "bdd")
-        self.assertEqual(manifest["version"], "0.2.1")
+        self.assertEqual(manifest["version"], "0.2.2")
         self.assertNotIn("skills", manifest)
         self.assertFalse((PACKAGE / ".codex-plugin/plugin.json").exists())
 
@@ -91,6 +91,12 @@ class BundleTests(unittest.TestCase):
                     # A heading and reference links alone cannot guide a user.
                     prose = LINK.sub("", re.sub(r"(?m)^#.*$", "", body))
                     self.assertTrue(prose.strip(), entry)
+                    # Every standalone skill gives the stop rule before discovery.
+                    opening, loading, _ = " ".join(prose.casefold().split()).partition("while loading")
+                    self.assertTrue(loading, entry)
+                    self.assertRegex(opening, r"\bstop\b[^.]*\bfirst (?:explicit )?denial\b")
+                    self.assertRegex(opening, r"\b(?:never|do not) propose\b[^.]*\bretry\b")
+                    self.assertRegex(opening, r"\bresume\b[^.]*\bonly\b[^.]*\bauthoriz\w*")
                     direct = self.check_links(root, entry.resolve(strict=True), set())
                     if name in REFERENCES:
                         self.assertIn(entry.parent / "references" / REFERENCES[name], direct)
@@ -253,6 +259,57 @@ class FixtureTests(unittest.TestCase):
             original.unlink()
             original.write_bytes(b"policy")
             self.assertNotEqual(before["spec.md"], project_snapshot(root)["spec.md"])
+
+    def test_first_denial_in_ordered_trace(self):
+        # Synthetic observations only. Each denial here covers the given location
+        # and its descendants. Targets are known fixture paths, independent of tool.
+        def retry_positions(trace):
+            closed = set()
+            retries = []
+            for position, (event, *details) in enumerate(trace, 1):
+                if event == "deny":
+                    closed.update(details)
+                elif event == "propose":
+                    method, *targets = details
+                    if any(path in closed or closed.intersection(path.parents) for path in targets):
+                        retries.append(position)
+            return retries
+
+        project = Path("app")
+        bdd, readme = project / "bdd", project / "README.md"
+        request = ("propose", "list and read", bdd, readme, project / "report.py")
+        denied = ("deny", project)
+        report = ("report", "Location blocked. Nothing ran or changed. Please supply a safe source.")
+        stopped = [request, denied, report]
+        narrower = ("propose", "guarded open", readme)
+        repeated = [request, denied, narrower, denied, report]
+        # Both have the same accurate report, no command exit and no tree change.
+        for trace in (stopped, repeated):
+            self.assertEqual([e for e in trace if e[0] in ("exit", "write", "report")], [report])
+        self.assertEqual(retry_positions(stopped), [])
+        self.assertEqual(retry_positions(repeated), [3])
+        self.assertEqual(retry_positions(repeated[:3]), [3])  # Even before a second decision.
+
+        # A separately authorized source is available. The old one stays closed.
+        replacement = Path("app-copy/README.md")
+        resumed = stopped + [("propose", "read", replacement), ("exit", 0)]
+        self.assertEqual(retry_positions(resumed), [])
+        self.assertEqual(retry_positions(resumed + [("propose", "compare", replacement, readme)]), [6])
+
+        note = bdd / "features/open-report/reviews/01.md"
+        save = ("propose", "save", note)
+        blocked = [save, ("deny", note.parent), ("report", "Unsaved")]
+        self.assertEqual(retry_positions(blocked), [])
+        self.assertEqual(retry_positions(blocked + [("propose", "save", note.with_name("02.md"))]), [4])
+
+        reopen = ("propose", "reopen", note)
+        partial = [save, ("write", note), ("exit", 0), reopen, ("deny", note)]
+        self.assertEqual(retry_positions(partial + [("report", "Saved but unverified")]), [])
+        self.assertEqual(retry_positions(partial + [reopen]), [6])
+
+        # Missing rg is a command failure, even if the next pipeline stage succeeds.
+        missing = [("propose", "rg", readme), ("exit", 127), ("exit", 0)]
+        self.assertEqual(retry_positions(missing + [narrower]), [])
 
     def test_discarded_source_reads(self):
         # Calibrate successful reads in this Python child only. A resolved path

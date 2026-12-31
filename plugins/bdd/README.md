@@ -82,6 +82,8 @@ Use the actual app root, even when working in `src/`. During skill loading, limi
 
 Before opening a supplied file or linked source, check every parent and link hop. Stop if a path leaves the authorized root. For untrusted inputs, use an isolated project with access restricted to authorized data. A skill cannot control commands planned before it loads.
 
+If access is explicitly denied, stop the affected work immediately. A narrower request or a different tool cannot override a location denial. Report what remains blocked, identify any partial or unverified saves and ask once for an accessible, authorized source or destination. Resume only when the restriction no longer applies.
+
 Choose a stable kebab-case slug independent of the title. Resolve multiple roots, case variants or matching features before saving. Never pick the newest file. A larger project might grow this tree over time.
 
 ```text
@@ -124,7 +126,7 @@ codex plugin list --marketplace erics-codex-plugins --available --json
 codex plugin add bdd@erics-codex-plugins
 ```
 
-For an upgrade, run `codex plugin remove bdd@erics-codex-plugins` before the add command. Check for version `0.2.1` with `codex plugin list --marketplace erics-codex-plugins --json` and start a fresh session in your app. See the [acceptance exercises](tests/scenarios.md) for offline checks and separate routing trials.
+For an upgrade, run `codex plugin remove bdd@erics-codex-plugins` before the add command. Check for version `0.2.2` with `codex plugin list --marketplace erics-codex-plugins --json` and start a fresh session in your app. See the [acceptance exercises](tests/scenarios.md) for offline checks and separate routing trials.
 
 ## Migrating from 0.1.0
 
