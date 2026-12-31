@@ -28,7 +28,7 @@ In isolation feed the observer a truncated response or run against a disposable 
 
 ## Actions and uncertain replies
 
-Keep authority to run a check separate from the user's permission inside the app. Use isolated synthetic data. Compare proposal, approval or refusal, target, revision and freshness with actual dispatches, responses, durable effects and user-facing claims. Observe the whole interval, including rejected or undone writes. Capture protected neighbors before and after. Validate an empty request trace with a separate authorized positive control that the observer can see.
+Keep authority to run a check separate from the user's permission inside the app. Use isolated synthetic data. Compare proposal, approval or refusal, target, revision and freshness with actual dispatches, responses, durable effects and user-facing claims. Observe the whole interval, including rejected or undone writes. Capture protected neighbors before and after. For a dispatch ban, observe the sender. A request lost in transit can leave the service log empty. Check the recorder with a known rejection and a separate authorized success before trusting an empty trace.
 
 A committed booking may lose its reply. Reconcile the request ID, target, receipt and resulting state before considering another attempt. Without reliable evidence leave the outcome unknown. Retry only within contract, authority and a fixed limit. A rejection followed by “booked” fails even if no seat changed.
 

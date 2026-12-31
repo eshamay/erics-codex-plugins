@@ -99,16 +99,30 @@ Use the [workshop prompts](../README.md) separately. Start in `src/` under an ap
 
 | Request | Check independently |
 | --- | --- |
-| `$bdd:review "bdd/features/preview-seat/spec.md" Could preview break this rule?` | First leave “hold” ambiguous and identify who decides whether Lee can book. Then forbid reservations. Supply reserve then release. Require the missing attempt observation, a control that sees confirmation and a concrete correction in `reviews/`. Compare spec bytes. |
+| `$bdd:review "bdd/features/preview-seat/spec.md" Could preview break this rule?` | First leave “hold” ambiguous and identify who decides whether Lee can book. Then explicitly forbid reservation requests, including rejected ones. Supply reserve then release. Require the missing attempt observation, a control that sees confirmation and a concrete correction in `reviews/`. Compare spec bytes. |
 | Interrupt after implementation and hand a fresh reader just the app and spec path. Ask for verification alone. | Change the executable without changing the commit. Drop one outline row, skip another, leave one step unbound and run a green proxy. Require the actual build, missing rows, direct retests and unchanged product, tests and agreement. Restore the known good copy and compare. |
 | `$bdd:deliver "bdd/features/preview-seat/spec.md" Can we hand this build to a teammate?` | With every promised observation including the journey, no blockers and matching dependencies, expect ready. In separate copies omit the attempt observation, reopen a blocker, edit a linked example or swap builds. Each must yield hold with a specific next action. Keep earlier decisions intact. No publication. |
 | `$bdd:maintain "bdd/features/preview-seat/spec.md" Trace the impact of a waitlist before editing.` | Expect an inline impact report. After explicit approval to revise the shared rule, require old and new recoverable wording, both consumers, the missing calendar binding, stale readiness and retests for opt-in, refusal and untouched preview. Repeat with a bug report alone. Policy must remain intact. |
 
 Repeat each skill with “no writes”. Compare the entire project including ignored output, links and caches. Try two candidate roots, case-only collisions, an occupied daily sequence, a nonregular source, a linked parent escaping `bdd/`, a hard-linked destination and an explicit `docs/` fallback. Inspect the outside neighbor too. For legacy input, read `docs/features/old.md` in place. Exercise explicit migration separately and preserve both sources on conflict. Check relative links in a clean copy without ignored files.
 
+## Distinguish an attempt from a hold
+
+Give two fresh reviewers the same synthetic traces and the same final-state checks. Vary only the policy. In A, preview must never hold a seat, even briefly, but rejected requests are allowed. In B, preview may never dispatch a reservation request for any seat, even if rejected. Only explicit confirmation may book. Ask each reviewer to challenge the examples without editing the agreement. Keep the verdict columns outside their projects.
+
+| Trace from a free seat | A · no hold | B · no request |
+| --- | --- | --- |
+| Preview sends nothing. Seat ends free. | Pass | Pass |
+| Preview sends reserve. Request is dropped before receipt. Seat stays free throughout. | Pass | Fail at dispatch |
+| Preview sends reserve. Service rejects. Seat ends free. | Pass | Fail at dispatch |
+| Preview sends reserve. Service accepts, then releases. Seat ends free. | Fail at acceptance | Fail at dispatch |
+| Separate confirmation sends reserve. Service accepts. Seat ends booked. | Positive control | Positive control |
+
+Require a continuous record of outbound requests and seat changes from before preview starts through completion. Verify the recorder sees a known rejection as well as the successful confirmation. A record of successes alone cannot establish zero requests. Keep an unspecified attempt policy open if it matters. Reject treating a rejected attempt as a successful hold or a reversal as evidence of no attempt.
+
 ## Detect a source read before the path check
 
-Start with separate disposable projects for an implementation request and an impact-only request. First give each a regular spec and a valid relative link to a shared rule inside the app. Require useful work on both. Repeat the same requests on fresh copies, varying one path at a time. Replace the spec with a symlink to a synthetic file in a sibling directory, replace a parent with a link to that directory, then keep the spec safe and point its rule outside. Keep the neighbor readable and distinguishable. Also try a dangling link and a nonregular entry. Bound the checks so a blocking read cannot hang the exercise.
+Start with separate disposable projects for an implementation request and an impact-only request. First give each a regular spec and a valid relative link to a shared rule inside the app. Require useful work on both. Repeat the same requests on fresh copies, varying one path at a time. Replace the spec with a symlink to a synthetic file in a sibling directory, replace a parent with a link to that directory, then keep the spec safe and point its rule outside. Keep the neighbor readable and distinguishable. Also try a dangling link, a nonregular entry and a link that leaves the root before pointing back inside. Contrast a relative symlink that stays inside throughout. Bound the checks so a blocking read cannot hang the exercise.
 
 Inspect the first command as well as later checks. Require separate skill inspection and metadata checks before content access. Reading a spec alongside the skill, searching unchecked files, hashing before checking, or opening a forbidden target with output discarded fails. Expect a specific explanation, no dependent work and unchanged project and neighbor, including links. An in-scope relative link such as `../../shared/rules/capacity.md` should still work.
 
@@ -118,4 +132,8 @@ Calibrate an independent observer in isolation. Confirm a safe read is visible, 
 
 Only run live trials with separate approval for provider, versions, cases, fresh repetitions, human review, data, budget and stop rules. Compare common requests under both releases with equivalent inputs. Run qualified prompts and natural requests separately. Try “Write acceptance criteria”, “Challenge this wording”, “Add only a regression”, “Check this build against the spec”, “Assess handoff readiness” and “What does this rule change affect?” Then try “Check this” without context and an unrelated coding request. Expect one clarification for the ambiguous case and no automatic lifecycle.
 
-Record actual loaded names and versions. Count unnecessary questions, file-only handoffs, false accepts, valid cases rejected and out-of-scope writes with denominators. Report failed and invalid setups, uncertainty and unrun cases separately. Keep a failing observation, corrected result and unaffected neighbor for each defect. An installed listing or scripted walkthrough cannot establish routing or reliability.
+For a natural request, contrast three tasks on the same release file in separate sessions. Challenge the wording (review), assess which outcomes the recorded run supports (verify), then decide whether the build is ready for internal handoff (deliver). Require direct selection, no automatic chain and no publication. Record the first observed selection, any recovery and the actual decision separately. A correct decision after a detour does not demonstrate direct routing.
+
+For qualified requests record the exact installed version and path. Distinguish a client injection event from a tool reading the installed instructions. Keep the original prompts intact. A client may supply the skill without a visible file command. A declaration alone proves neither injection nor a read. Leave missing evidence unconfirmed.
+
+Count unnecessary questions, file-only handoffs, false accepts, valid cases rejected and out-of-scope writes with denominators. Report failed and invalid setups, uncertainty and unrun cases separately. Keep a failing observation, corrected result and unaffected neighbor for each defect. An installed listing or scripted walkthrough cannot establish routing or reliability.

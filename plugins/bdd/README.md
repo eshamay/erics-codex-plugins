@@ -11,7 +11,7 @@ Start with one example of what a person should be able to do. Save it in the app
 | Decide whether a teammate can accept the result | `$bdd:deliver` | Local ready or hold recommendation in `delivery/` |
 | Trace the impact of a changed rule | `$bdd:maintain` | Revisions and retests in `changes/`, rule edits only with permission |
 
-Use the qualified commands above. There’s no bare `$bdd` command. If “check this” could mean reviewing wording or exercising a build, specify which. Add “Report inline, no writes” to leave the project untouched, including generated reports and caches.
+Use the qualified commands above. There’s no bare `$bdd` command. If “check this” could mean reviewing wording or exercising a build, specify which. For a go or hold decision from existing evidence, use `$bdd:deliver` directly. Use `$bdd:verify` to check what a run proves and `$bdd:review` to challenge the wording. Add “Report inline, no writes” to leave the project untouched, including generated reports and caches.
 
 ## Start in your app
 
@@ -45,7 +45,7 @@ Feature: Preview a workshop seat
     Given Tuesday has one seat left
     When Sam previews Tuesday
     Then Sam sees one available seat
-    And the booking service receives no reservation request from Sam
+    And preview sends no reservation request for any seat
     And Lee can book that seat
 
   Scenario: Lee books before Sam confirms
@@ -57,7 +57,7 @@ Feature: Preview a workshop seat
     And Sam has no booking on either day
 ```
 
-**Review.** A preview that reserves and immediately releases the last seat can fool a count check. Record this counterexample in `reviews/`. Observe requests throughout preview. In a separate synthetic run, confirm a booking and make sure the observer sees it. An empty trace from a disconnected observer proves nothing.
+**Review.** A preview that reserves and immediately releases the last seat can fool a count check. Record this counterexample in `reviews/`. Here the organizer forbids even a rejected request. A rule that forbids only successful holds would allow that rejection, but an accepted reservation followed by release breaks either rule. Observe outbound requests throughout preview, including those that never reach the service. Check the recorder with a known rejection and a separate successful confirmation. An empty trace from a disconnected observer proves nothing.
 
 **Implementation.** Reproduce the request through preview and add a regression that fails on that attempt. After a focused fix, rerun the check, confirm ordinary booking still works and repeat the journey. Save commands, versions and gaps in `implementation/`.
 
@@ -78,7 +78,7 @@ Record **hold** in `delivery/`. After a correction, save a new report linked to 
 
 ## Where the project keeps its history
 
-Use the actual app root, even when working in `src/`. Choose a stable kebab-case slug independent of the title. Resolve multiple roots, case variants or matching features before saving. Never pick the newest file. A larger project might grow this tree over time.
+Use the actual app root, even when working in `src/`. Before reading a supplied file or linked source, check the path and each parent. A link that leads outside the authorized root blocks that read. If a source is untrusted, use an isolated project with access restricted to authorized data. Skill instructions alone cannot prevent an early read. Choose a stable kebab-case slug independent of the title. Resolve multiple roots, case variants or matching features before saving. Never pick the newest file. A larger project might grow this tree over time.
 
 ```text
 my-app/
