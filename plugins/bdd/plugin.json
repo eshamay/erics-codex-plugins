@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "bdd",
+  "version": "0.1.0",
+  "description": "Turn a brief into observable examples and implement an agreed feature spec with test-first verification."
+}
