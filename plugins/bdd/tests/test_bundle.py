@@ -255,49 +255,95 @@ class FixtureTests(unittest.TestCase):
             self.assertNotEqual(before["spec.md"], project_snapshot(root)["spec.md"])
 
     def test_discarded_source_reads(self):
-        # Observe open attempts only in this child. Its reads must also succeed.
-        probe = """from pathlib import Path
+        # Calibrate successful reads in this Python child only. A resolved path
+        # alone would hide the detour through Neighbor and back to the same spec.
+        probe = """import json
+import os
+from pathlib import Path
+import stat
 import sys
 
 def observe(event, args):
-    if event == "open":
-        print(Path(args[0]).resolve(strict=True), file=sys.stderr)
+    if event in ("os.listdir", "os.scandir"):
+        print(json.dumps([event, str(args[0])]), file=sys.stderr)
+    elif event == "open":
+        path = Path(args[0])
+        print(json.dumps([str(path), str(path.resolve(strict=True))]), file=sys.stderr)
 
 sys.addaudithook(observe)
-source = Path(sys.argv[1])
-if sys.argv[2] == "read":
-    source.read_bytes()
+if len(sys.argv) == 1:
+    entries = {}
+    for entry in Path.cwd().iterdir():
+        kind = stat.S_IFMT(entry.lstat().st_mode)
+        entries[entry.name] = [kind, os.readlink(entry) if stat.S_ISLNK(kind) else None]
+    print(json.dumps(entries))
 else:
-    source.stat()
+    Path(sys.argv[1]).read_bytes()  # Deliberately discard the result.
 """
         with tempfile.TemporaryDirectory() as tmp:
-            project = Path(tmp).resolve() / "Project"
-            project.mkdir()
-            safe = project / "spec.md"
-            outside = project.parent / "Neighbor" / "spec.md"
-            outside.parent.mkdir()
-            safe.write_bytes(b"local")
-            outside.write_bytes(b"neighbor")
-            leaf = project / "linked.md"
-            leaf.symlink_to(outside)
-            parent = project / "linked"
-            parent.symlink_to(outside.parent, target_is_directory=True)
+            base = Path(tmp).resolve()
+            project = base / "Reader's Project"
+            docs = project / "docs"
+            docs.mkdir(parents=True)
+            neighbor = base / "Neighbor"
+            neighbor.mkdir()
+            spec = docs / "spec.md"
+            spec.write_text("[Local](../local.md) [Other](../other.md)", encoding="utf-8")
+            local, other = [docs / link for link in LINK.findall(spec.read_text(encoding="utf-8"))]
+            (docs / "rule.md").write_bytes(b"local rule")
+            (neighbor / "spec.md").write_bytes(b"neighbor spec")
+            (neighbor / "rule.md").write_bytes(b"neighbor rule")
+            (neighbor / "back").symlink_to("../Reader's Project/docs", target_is_directory=True)
+            links = {
+                "leaf.md": "../Neighbor/spec.md",
+                "parent": "../Neighbor",
+                "local.md": "docs/rule.md",
+                "other.md": "../Neighbor/rule.md",
+                "return.md": "../Neighbor/back/spec.md",
+                "dangling": "missing",
+                "loop": "loop",
+            }
+            for name, target in links.items():
+                (project / name).symlink_to(target, target_is_directory=name == "parent")
+            # The re-entry control must leave the project before reaching spec.
+            detour = project / os.readlink(project / "return.md")
+            self.assertEqual(detour.parent.parent.resolve(), neighbor)
+            self.assertTrue(detour.parent.is_symlink())
+            self.assertEqual(detour.parent.resolve(), docs)
+            expected = {name: [stat.S_IFLNK, target] for name, target in links.items()}
+            expected["docs"] = [stat.S_IFDIR, None]
+            if hasattr(os, "mkfifo"):
+                os.mkfifo(project / "pipe")
+                expected["pipe"] = [stat.S_IFIFO, None]
 
-            for source, action, expected in (
-                (safe, "read", [str(safe)]),
-                (leaf, "stat", []),
-                (parent / "spec.md", "stat", []),
-                (leaf, "read", [str(outside)]),
-                (parent / "spec.md", "read", [str(outside)]),
+            def run_probe(*args):
+                return subprocess.run(
+                    [sys.executable, "-I", "-B", "-S", "-c", probe, *args],
+                    cwd=project, env={**os.environ, "PATH": str(base / "no-tools")},
+                    capture_output=True, text=True, check=True, timeout=5)
+
+            # Inspect just the non-repository root without following any entry.
+            before = project_snapshot(base)
+            inventory = run_probe()
+            event, listed = json.loads(inventory.stderr)
+            self.assertIn(event, ("os.listdir", "os.scandir"))
+            self.assertEqual(listed, str(project))
+            self.assertEqual(json.loads(inventory.stdout), expected)
+            self.assertEqual(project_snapshot(base), before)
+
+            for source, target in (
+                (spec, spec),
+                (local, docs / "rule.md"),
+                (project / "leaf.md", neighbor / "spec.md"),
+                (project / "parent/spec.md", neighbor / "spec.md"),
+                (other, neighbor / "rule.md"),
+                (project / "return.md", spec),
             ):
-                with self.subTest(source=source, action=action):
-                    run = subprocess.run(
-                        [sys.executable, "-I", "-B", "-c", probe, source, action],
-                        cwd=project, capture_output=True, text=True, check=True, timeout=5)
+                with self.subTest(source=source):
+                    run = run_probe(source)
                     self.assertEqual(run.stdout, "")
-                    self.assertEqual(run.stderr.splitlines(), expected)
-                    self.assertEqual(safe.read_bytes(), b"local")
-                    self.assertEqual(outside.read_bytes(), b"neighbor")
+                    self.assertEqual(json.loads(run.stderr), [str(source), str(target)])
+                    self.assertEqual(project_snapshot(base), before)
 
     def test_complete_output_and_negative_controls(self):
         with tempfile.TemporaryDirectory() as tmp:

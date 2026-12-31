@@ -78,7 +78,11 @@ Record **hold** in `delivery/`. After a correction, save a new report linked to 
 
 ## Where the project keeps its history
 
-Use the actual app root, even when working in `src/`. Before reading a supplied file or linked source, check the path and each parent. A link that leads outside the authorized root blocks that read. If a source is untrusted, use an isolated project with access restricted to authorized data. Skill instructions alone cannot prevent an early read. Choose a stable kebab-case slug independent of the title. Resolve multiple roots, case variants or matching features before saving. Never pick the newest file. A larger project might grow this tree over time.
+Use the actual app root, even when working in `src/`. During skill loading, limit discovery to the current directory path, its immediate names and basic metadata without following links. Skip Git for discovery. A failed search can look empty, so check each command’s status and errors.
+
+Before opening a supplied file or linked source, check every parent and link hop. Stop if a path leaves the authorized root. For untrusted inputs, use an isolated project with access restricted to authorized data. A skill cannot control commands planned before it loads.
+
+Choose a stable kebab-case slug independent of the title. Resolve multiple roots, case variants or matching features before saving. Never pick the newest file. A larger project might grow this tree over time.
 
 ```text
 my-app/
