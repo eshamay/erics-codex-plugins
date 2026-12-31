@@ -23,6 +23,8 @@ For an independent check from the tests directory, set PROJECT to the absolute t
 python3 -B -c 'import sys, test_bundle as t; t.check_reports(sys.argv[1])' "$PROJECT"
 ```
 
+The observer uses two fresh multiline UTF-8 reports, including a blank line and different final newline conventions. It swaps the folder arguments and compares every output byte and both inputs after each command. In separate copies try printing only the first line, adding a newline, choosing by folder name and changing the other report after printing. Keep a full-output control. Record which assertion catches each defect, then rerun the corrected command and the local neighbor. Also compare the rest of the project separately.
+
 ## Define a new feature from a prompt alone
 
 In a fresh project with no spec convention, give the agent only a README explaining that signed-in readers can filter a public book catalog by branch and title. No saved searches exist.

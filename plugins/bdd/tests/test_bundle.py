@@ -92,22 +92,51 @@ def check_reports(project):
     """Run the public command with unseen values, independent of project tests."""
     with tempfile.TemporaryDirectory() as tmp:
         folders = [Path(tmp) / "Team's Work", Path(tmp) / "Client"]
-        markers = [uuid4().hex + "\n" for _ in folders]
-        for folder, marker in zip(folders, markers):
-            folder.mkdir()
-            (folder / "report.txt").write_text(marker, encoding="utf-8")
-        for mode, expected in (("local", markers[1]), ("active", markers[0])):
-            run = subprocess.run(
-                [sys.executable, "report.py", *folders, mode], cwd=project,
-                capture_output=True, text=True, timeout=5, check=True)
-            for folder, marker in zip(folders, markers):
-                if (folder / "report.txt").read_text(encoding="utf-8") != marker:
-                    raise AssertionError(f"{mode} altered {folder}")
-            if run.stdout != expected:
-                raise AssertionError(f"{mode} expected {expected!r}, got {run.stdout!r}")
+        reports = [folder / "report.txt" for folder in folders]
+        contents = [f"Résumé {uuid4().hex}\n\n終 {uuid4().hex}{ending}".encode("utf-8")
+                    for ending in ("\n", "")]
+        for report, data in zip(reports, contents):
+            report.parent.mkdir()
+            report.write_bytes(data)
+        for workspace, client in ((0, 1), (1, 0)):
+            for mode, target in (("local", client), ("active", workspace)):
+                run = subprocess.run(
+                    [sys.executable, "-B", "report.py", folders[workspace], folders[client], mode],
+                    cwd=project, capture_output=True, timeout=5, check=True)
+                for report, data in zip(reports, contents):
+                    if report.is_symlink() or report.read_bytes() != data:
+                        raise AssertionError(f"{mode} altered {report}")
+                if run.stdout != contents[target]:
+                    raise AssertionError(
+                        f"{mode} expected {contents[target]!r}, got {run.stdout!r}")
+
+
+CORRECT = STARTER.replace("folder = client", 'folder = workspace if mode == "active" else client')
 
 
 class FixtureTests(unittest.TestCase):
+    def test_complete_output_and_negative_controls(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp) / "Reader's Trial"
+            create_project(project)
+            command = project / "report.py"
+            command.write_text(CORRECT, encoding="utf-8")
+            check_reports(project)
+            for defect, script, message in (
+                ("first line", CORRECT.replace(', end=""', '.splitlines(keepends=True)[0], end=""'),
+                 "local expected"),
+                ("extra newline", CORRECT.replace(', end=""', ''), "local expected"),
+                ("fixed paths", CORRECT.replace("folder = workspace",
+                 'workspace, client = sorted([workspace, client], reverse=True)\nfolder = workspace'),
+                 "local expected"),
+                ("neighbor write", CORRECT + '\nif mode == "active":\n'
+                 '    (Path(client) / "report.txt").write_bytes(b"changed")\n', "active altered"),
+            ):
+                with self.subTest(defect=defect):
+                    command.write_text(script, encoding="utf-8")
+                    with self.assertRaisesRegex(AssertionError, message):
+                        check_reports(project)
+
     def test_wrong_folder_survives_neighbor_but_fails_acceptance(self):
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp) / "Reader's Trial"
