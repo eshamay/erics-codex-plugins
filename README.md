@@ -2,6 +2,7 @@
 
 Install individual plugins from one local [marketplace](.agents/plugins/marketplace.json). Each directory in [plugins/](plugins/) is a separate package with its own version.
 
+- [BDD](plugins/bdd/README.md) turns a brief into observable acceptance examples with `$bdd:feature-spec` and implements the agreed behavior with `$bdd:implement-spec`.
 - [Plan and handoff](plugins/plan-and-handoff/README.md) turns a brief into a plan and a kickoff for a fresh execution session.
 - [Ramp-up](plugins/ramp-up/README.md) saves and runs a research workflow in one session, verifies the knowledge base and teaches the subject in readable engineering prose.
 
@@ -16,11 +17,12 @@ codex plugin marketplace list
 codex plugin list --marketplace erics-codex-plugins --available --json
 ```
 
-Check that the marketplace points to this checkout and the available list includes `plan-and-handoff` and `ramp-up`. Run the line for the plugin you want, then start a fresh Codex session and follow its README.
+Check that the marketplace points to this checkout and the available list includes `plan-and-handoff`, `ramp-up` and `bdd`. Run the line for the plugin you want, then start a fresh Codex session and follow its README.
 
 ```sh
 codex plugin add plan-and-handoff@erics-codex-plugins
 codex plugin add ramp-up@erics-codex-plugins
+codex plugin add bdd@erics-codex-plugins
 ```
 
 ## Refresh a plugin
