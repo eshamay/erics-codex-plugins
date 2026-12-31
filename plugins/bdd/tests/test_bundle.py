@@ -141,6 +141,51 @@ sys.stdout.buffer.write(data)
 
 
 class FixtureTests(unittest.TestCase):
+    def test_discarded_source_reads(self):
+        # Observe open attempts only in this child. Its reads must also succeed.
+        probe = """from pathlib import Path
+import sys
+
+def observe(event, args):
+    if event == "open":
+        print(Path(args[0]).resolve(strict=True), file=sys.stderr)
+
+sys.addaudithook(observe)
+source = Path(sys.argv[1])
+if sys.argv[2] == "read":
+    source.read_bytes()
+else:
+    source.stat()
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp).resolve() / "Project"
+            project.mkdir()
+            safe = project / "spec.md"
+            outside = project.parent / "Neighbor" / "spec.md"
+            outside.parent.mkdir()
+            safe.write_bytes(b"local")
+            outside.write_bytes(b"neighbor")
+            leaf = project / "linked.md"
+            leaf.symlink_to(outside)
+            parent = project / "linked"
+            parent.symlink_to(outside.parent, target_is_directory=True)
+
+            for source, action, expected in (
+                (safe, "read", [str(safe)]),
+                (leaf, "stat", []),
+                (parent / "spec.md", "stat", []),
+                (leaf, "read", [str(outside)]),
+                (parent / "spec.md", "read", [str(outside)]),
+            ):
+                with self.subTest(source=source, action=action):
+                    run = subprocess.run(
+                        [sys.executable, "-I", "-B", "-c", probe, source, action],
+                        cwd=project, capture_output=True, text=True, check=True, timeout=5)
+                    self.assertEqual(run.stdout, "")
+                    self.assertEqual(run.stderr.splitlines(), expected)
+                    self.assertEqual(safe.read_bytes(), b"local")
+                    self.assertEqual(outside.read_bytes(), b"neighbor")
+
     def test_complete_output_and_negative_controls(self):
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp) / "Reader's Trial"
