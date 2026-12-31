@@ -1,0 +1,10 @@
+{
+  "name": "excalidraw-figures",
+  "private": true,
+  "type": "module",
+  "description": "Renders .excalidraw files to sketch-style SVG with roughjs (Excalidraw's drawing engine).",
+  "dependencies": {
+    "@excalidraw/excalidraw": "0.17.6",
+    "roughjs": "4.6.6"
+  }
+}

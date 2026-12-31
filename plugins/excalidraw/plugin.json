@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "excalidraw",
+  "version": "0.1.0",
+  "description": "Draw editable Excalidraw diagrams and export hand-sketched SVGs with layout and integrity checks."
+}

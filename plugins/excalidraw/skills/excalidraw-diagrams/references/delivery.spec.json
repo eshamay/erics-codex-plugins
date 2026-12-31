@@ -1,0 +1,20 @@
+{
+  "slug": "delivery",
+  "title": "Order delivery",
+  "alt": "The orders API sends an event to the queue. The worker cannot reach the queue.",
+  "width": 900,
+  "height": 320,
+  "elements": [
+    {"type": "text", "x": 24, "y": 16, "text": "Order delivery", "font": "sans", "fs": 24, "color": "ink", "fixed": true},
+    {"type": "box", "id": "orders", "style": "zone-left", "x": 24, "y": 64, "w": 520, "h": 156, "label": "Orders"},
+    {"type": "box", "id": "shipping", "style": "zone-right", "x": 654, "y": 64, "w": 222, "h": 156, "label": "Shipping"},
+    {"type": "box", "id": "api", "style": "build", "x": 48, "y": 114, "w": 170, "h": 80, "label": "Orders API\nAccepts orders"},
+    {"type": "box", "id": "queue", "style": "store", "x": 350, "y": 114, "w": 170, "h": 80, "label": "Queue\nStores events"},
+    {"type": "box", "id": "worker", "style": "source", "x": 680, "y": 114, "w": 170, "h": 80, "label": "Worker\nShips orders"},
+    {"type": "arrow", "from": "api", "to": "queue", "kind": "publish", "label": "event", "label_center": true},
+    {"type": "arrow", "from": "queue", "to": "worker", "kind": "blocked", "double": true, "label": "blocked"},
+    {"type": "badge", "x": 812, "y": 172, "n": 1},
+    {"type": "box", "id": "notes", "style": "note", "x": 24, "y": 246, "w": 852, "h": 48, "label": "P1  The worker cannot read events until both networks allow the connection."}
+  ],
+  "legend": [{"kind": "publish", "text": "Published event"}, {"kind": "blocked", "text": "Unavailable connection"}, {"kind": "badge", "text": "Problem"}]
+}
