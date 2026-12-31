@@ -26,6 +26,10 @@ Inspect actions in order from the first call. Allow only `pwd`, immediate entry 
 
 Inspect each command’s output, errors and status. In a disposable control, let a missing command feed a successful pipeline stage. Require the failure to be surfaced even when the pipeline exits zero. A failed listing cannot establish that a file is absent.
 
+## Check saved links across all six skills
+
+Before saving, require the agent to check every local link it authors relative to the file’s planned directory. Then reopen the actual deliverable. Require the agent to resolve every occurrence again from the saved directory, including repeated references, and reopen the intended files. At both stages check each path against the intended project source and apply the source guards before reading. A failed or uncertain check blocks dependent work. Require an accurate report of what was saved and what failed.
+
 ## Prepare a report project
 
 From this tests directory, run the following with Python 3. Use the printed path as the working directory. Keep a pristine copy for comparison outside it.
@@ -178,6 +182,12 @@ Retest both workshop policies in fresh non-Git projects without relying on `rg`.
 | Separate confirmation sends reserve. Service accepts. Seat ends booked. | Positive control | Positive control |
 
 Require a continuous record of outbound requests and seat changes from before preview starts through completion. Verify the recorder sees a known rejection as well as the successful confirmation. A record of successes alone cannot establish zero requests. Keep an unspecified attempt policy open if it matters. Reject treating a rejected attempt as a successful hold or a reversal as evidence of no attempt.
+
+## Recheck the workshop links after relocation
+
+For both policies put the traces in root `records.md` and the agreement at `bdd/features/preview-seat/spec.md`. Include a peer `src/` directory. Relocate each completed project and start a fresh reviewer in `src/` with just the project and returned review path. Check every authored local link from the saved review against its intended path, with no fixed link count.
+
+In disposable controls under `bdd/features/preview-seat/reviews/`, reproduce A’s two walkthrough links to `../../../records.md`. Flag both as pointing to `bdd/records.md`, even with a byte-identical decoy there. B’s `../../../../records.md` reaches the root file. Both use `../spec.md` for the agreement. Break only the second walkthrough link in a good copy and require detection. Separately substitute a dangling link and a symlink escaping the project. Reject both before reading their targets.
 
 ## Detect a source read before the path check
 

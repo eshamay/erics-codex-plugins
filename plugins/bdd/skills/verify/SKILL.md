@@ -42,4 +42,6 @@ When writing is allowed, the only persistent write is a fresh report under the a
 
 Use shareable redacted summaries. Link the agreement and prior failures relatively where available. Record revisions or fingerprints of the agreement, shared rules, linked examples, bindings, checks and fixtures, plus the app and actual artifact or relevant source including local changes and excluding result notes. Include commands, observations, limits and retests. Explain why any previous failure now passes.
 
-Reopen the report and return its quoted project-relative path. Stop unless another stage was requested. For a saved source, suggest one next invocation using its actual path, for example `$bdd:deliver "bdd/features/preview-seat/spec.md"`.
+Before saving, compute each local Markdown link you add or change from the document’s final directory and check that it reaches the intended file. After saving, reopen the document and verify every such occurrence, including repeats, from its actual directory. Apply the source checks above at both steps. Guard each hop and reopen only the intended targets. Identical bytes at a different path do not suffice. On failure, preserve earlier work, report the affected path and incomplete handoff, and stop dependent work.
+
+If saved, return the report’s quoted project-relative path. Stop unless another stage was requested. For a saved source, suggest one next invocation using its actual path, for example `$bdd:deliver "bdd/features/preview-seat/spec.md"`.

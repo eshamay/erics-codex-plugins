@@ -107,6 +107,7 @@ my-app/
 ```
 
 - Create only what the request needs. Use relative links such as `../../shared/rules/capacity.md` from the spec. If a `.feature` file owns the examples, link it once. Reuse existing bindings. Confirm the runner discovers each new case under `checks/` and runs each bound step. Otherwise use a native behavior test or document a manual check. A Markdown example alone supplies no execution evidence.
+- Build local Markdown links from the folder containing the saved file. For example, a review in `bdd/features/preview-seat/reviews/` reaches the agreement at `../spec.md` and a project-root record at `../../../../records.md`. Reopen the note and check every link you added or changed against the intended file, even if the target appears more than once. If a link is unsafe, missing or points elsewhere, report the incomplete handoff and stop dependent work.
 - Save each result under a fresh date and sequence. Reopen it and return the quoted project-relative path. Link earlier failures and explain what changed. Match the spec, shared rules, authoritative examples, checks, inputs and running artifact to revisions or fingerprints, including local edits. Exclude result notes from build fingerprints. Recheck dependencies when resuming. A commit alone misses uncommitted changes.
 - Keep all new BDD files under the app’s `bdd/`, including dedicated reports and attachments. Disable or redirect runner output that would escape. Check real parents, permissions, traversal, collisions and links including dangling and hard links. Reject unsafe destinations, including a requested fallback in `docs/`. Offer an in-tree path or answer inline.
 - Assume a public clone. Save synthetic inputs and redacted observations. Omit secrets, personal details, transcripts, machine paths, raw logs and private screenshots. Ignore rules cannot protect tracked data. Check that a teammate can retrieve each linked file. Describe gaps when evidence cannot safely be shared.
@@ -123,7 +124,7 @@ codex plugin list --marketplace erics-codex-plugins --available --json
 codex plugin add bdd@erics-codex-plugins
 ```
 
-For an upgrade, run `codex plugin remove bdd@erics-codex-plugins` before the add command. Check the installed version with `codex plugin list --marketplace erics-codex-plugins --json` and start a fresh session in your app. See the [acceptance exercises](tests/scenarios.md) for offline checks and separate routing trials.
+For an upgrade, run `codex plugin remove bdd@erics-codex-plugins` before the add command. Check for version `0.2.1` with `codex plugin list --marketplace erics-codex-plugins --json` and start a fresh session in your app. See the [acceptance exercises](tests/scenarios.md) for offline checks and separate routing trials.
 
 ## Migrating from 0.1.0
 

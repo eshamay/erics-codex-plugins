@@ -36,7 +36,7 @@ class BundleTests(unittest.TestCase):
     def test_manifest_and_commands(self):
         manifest = json.loads((PACKAGE / "plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["name"], "bdd")
-        self.assertEqual(manifest["version"], "0.2.0")
+        self.assertEqual(manifest["version"], "0.2.1")
         self.assertNotIn("skills", manifest)
         self.assertFalse((PACKAGE / ".codex-plugin/plugin.json").exists())
 
@@ -344,6 +344,69 @@ else:
                     self.assertEqual(run.stdout, "")
                     self.assertEqual(json.loads(run.stderr), [str(source), str(target)])
                     self.assertEqual(project_snapshot(base), before)
+
+    def test_review_link_destinations(self):
+        feature = Path("bdd/features/preview-seat")
+        note = feature / "reviews/2026-12-31-01.md"
+        spec, records = feature / "spec.md", Path("records.md")
+        correct, short = "../../../../records.md", "../../../records.md"
+
+        def mismatches(root):
+            # Only these three plain local links, in occurrence order.
+            saved = root / note
+            links = LINK.findall(saved.read_text(encoding="utf-8"))
+            intended = [spec, records, records]
+            self.assertEqual(len(links), len(intended))
+            wrong = []
+            for index, (link, source) in enumerate(zip(links, intended), 1):
+                # Compute the direct route independently. These fixture sources
+                # have real parents, so no shortcut or outside detour is valid.
+                target = root / source
+                direct = Path(os.path.relpath(target, saved.parent)).as_posix()
+                if link != direct or target.is_symlink() or not target.is_file():
+                    wrong.append(index)
+            return wrong
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve() / "Project"
+            (root / note).parent.mkdir(parents=True)
+            (root / spec).write_bytes(b"preview policy")
+            (root / records).write_bytes(b"recorded outcomes")
+
+            def save(first, second):
+                (root / note).write_text(
+                    f"[Spec](../spec.md)\n[Records]({first})\n[Records]({second})\n",
+                    encoding="utf-8")
+
+            save(correct, correct)
+            self.assertEqual(mismatches(root), [])
+            save(short, short)
+            self.assertEqual(mismatches(root), [2, 3])
+            decoy = root / "bdd/records.md"
+            shutil.copyfile(root / records, decoy)
+            self.assertEqual(decoy.read_bytes(), (root / records).read_bytes())
+            self.assertEqual(mismatches(root), [2, 3])
+            save(short, correct)
+            self.assertEqual(mismatches(root), [2])
+
+            # Missing, dangling and escaping targets even at the right spelling.
+            save(correct, correct)
+            (root / records).rename(root.parent / records)
+            self.assertEqual(mismatches(root), [2, 3])
+            for target in ("missing", "../records.md"):
+                (root / records).symlink_to(target)
+                self.assertEqual(mismatches(root), [2, 3])
+                (root / records).unlink()
+            (root.parent / records).rename(root / records)
+
+            for bad in (short, "../../../../../Project/records.md"):
+                with self.subTest(second=bad):
+                    save(correct, bad)
+                    self.assertEqual(mismatches(root), [3])
+
+            save(correct, correct)
+            moved = root.rename(root.parent / "Reader's copy")
+            self.assertEqual(mismatches(moved), [])
 
     def test_complete_output_and_negative_controls(self):
         with tempfile.TemporaryDirectory() as tmp:
