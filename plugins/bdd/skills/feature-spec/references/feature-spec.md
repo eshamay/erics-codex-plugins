@@ -39,7 +39,23 @@ Keep decisions out of Given. Show intermediate Then checkpoints before the next 
 
 **Baseline and retest.** Give locations, prerequisites and versions, fresh state, actions, ordered observations, first divergence to capture and cleanup even on failure. Repeat against the candidate. Include a negative control that would catch a credible false success. Bypass one layer at a time and say what a pass still leaves untested. Keep diagnostics and setup outside the promises. Mark unrun commands as proposed and explain any execution assumptions.
 
-## Worked example
+## Worked example from a feature prompt
+
+```text
+$bdd:feature-spec Add a way to find books near me at the library kiosk.
+```
+
+**Illustrative interview.** The following exchange is invented.
+
+> **Agent** — You're at North. The only copy of *Tides* is at South. Should the kiosk show South as the nearest option or say there are no copies at North?
+>
+> **Reader** — I want to pick a branch. If I pick North, show only books I can find there. Keep the all-branches option too.
+>
+> **Agent** — If North has no connection, would zero results still be accurate?
+>
+> **Reader** — Leave outages for the catalog owner. Assume the branches are online for now.
+
+The first answer makes the selected branch decisive. The second limits the scope of the zero-results scenario. The saved file below stands alone.
 
 ### Find a copy at my branch — draft
 

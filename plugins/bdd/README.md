@@ -2,8 +2,18 @@
 
 Use behavior-driven development to agree on what someone should observe and then check the product against that agreement.
 
-- `$bdd:feature-spec` turns a symptom, conversation or draft into reviewable examples. Use it when the outcome still needs definition. A spec-only request stops before implementation.
+- `$bdd:feature-spec` takes a feature idea in plain language, asks questions when the answers would change the requirements and saves a BDD spec file. A spec-only request stops before implementation.
 - `$bdd:implement-spec` takes an existing agreement, reproduces the behavior, adds a failing example where possible, implements the change and checks the original journey. Give it a path, pasted spec, attachment or clear reference. Existing Markdown works without special headings or IDs.
+
+## Start with a feature idea
+
+```text
+$bdd:feature-spec Add a way to find books near me at the library kiosk.
+```
+
+If the only copy is across town, should it appear in the results? Your answer determines whether “near me” means the nearest available copy or only copies at a selected branch.
+
+The skill saves a Markdown file using the project's convention or `docs/features/<short-slug>.md`. It returns the actual path. The [worked example](skills/feature-spec/references/feature-spec.md#worked-example-from-a-feature-prompt) follows the reader's answer through the story, examples, Gherkin and checks. If the prompt already settles the decisions, the skill goes straight to drafting.
 
 ## Install from a local checkout
 

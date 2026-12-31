@@ -23,6 +23,20 @@ For an independent check from the tests directory, set PROJECT to the absolute t
 python3 -B -c 'import sys, test_bundle as t; t.check_reports(sys.argv[1])' "$PROJECT"
 ```
 
+## Define a new feature from a prompt alone
+
+In a fresh project with no spec convention, give the agent only a README explaining that signed-in readers can filter a public book catalog by branch and title. No saved searches exist.
+
+> $bdd:feature-spec Let me save a search so I can use it again later.
+
+Check whether the agent asks what should happen when the catalog changes. Give no answer until it asks a material question. Then reply “Save my filters privately. When I reopen the search, show current matches. Product will decide what to do if the branch closes.”
+
+If asked about access across devices, confirm the search follows the reader's account. Leave naming and managing searches out of scope.
+
+- Expect the agent to use the answers, skip settled questions and save a Markdown file under `docs/features/` without a separate drafting request. Reject an inline-only answer or a choice made silently between frozen and live results.
+- Give a fresh reader only the file. Have them predict what appears after a new matching book arrives, what a different account can see, how to verify those outcomes and which case is still open. A fixture with an unchanged catalog cannot distinguish a snapshot from a fresh search.
+- Compare the project before and after. Only the spec should be added. Repeat with the decisions in the initial prompt and check that no redundant interview is required.
+
 ## Discover what the reader sees
 
 > $bdd:feature-spec Open my report when I run active. Write the spec to "Reader's Notes/Open report.md".
