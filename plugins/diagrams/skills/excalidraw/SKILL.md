@@ -1,9 +1,9 @@
 ---
-name: excalidraw-diagrams
+name: excalidraw
 description: Draw editable Excalidraw diagrams and hand-sketched SVGs. Use for Excalidraw, architecture, flow, network, pipeline and sketch diagram requests, including figures for documents or wikis.
 ---
 
-# Excalidraw diagrams
+# Excalidraw
 
 Create a JSON spec, generate an editable Excalidraw scene, then render the SVG from that scene. Follow the user's explicit preferences over these defaults.
 

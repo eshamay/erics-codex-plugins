@@ -3,7 +3,7 @@
 Install individual plugins from one local [marketplace](.agents/plugins/marketplace.json). Each directory in [plugins/](plugins/) is a separate package with its own version.
 
 - [BDD](plugins/bdd/README.md) helps you agree on examples with `$bdd:define`, challenge them with `$bdd:review`, change the app with `$bdd:implement`, check a build with `$bdd:verify`, assess readiness with `$bdd:deliver` and trace rule changes with `$bdd:maintain`.
-- [Excalidraw](plugins/excalidraw/README.md) draws editable diagrams and hand-sketched SVGs with `$excalidraw:excalidraw-diagrams`.
+- [Diagrams](plugins/diagrams/README.md) draws editable diagrams and hand-sketched SVGs with `$diagrams:excalidraw`.
 - [Plan and handoff](plugins/plan-and-handoff/README.md) turns a brief into a plan and a kickoff for a fresh execution session.
 - [Ramp-up](plugins/ramp-up/README.md) gives experienced developers a narrative introduction to an unfamiliar topic. Use `$ramp-up:ramp-up` for the tutorial and `$ramp-up:challenge` for separate follow-up practice.
 
@@ -18,13 +18,13 @@ codex plugin marketplace list
 codex plugin list --marketplace erics-codex-plugins --available --json
 ```
 
-Check that the marketplace points to this checkout and the listing includes `plan-and-handoff`, `ramp-up`, `bdd` and `excalidraw`. Run the line for the plugin you want, then start a fresh Codex session and follow its README.
+Check that the marketplace points to this checkout and the listing includes `plan-and-handoff`, `ramp-up`, `bdd` and `diagrams`. Run the line for the plugin you want, then start a fresh Codex session and follow its README.
 
 ```sh
 codex plugin add plan-and-handoff@erics-codex-plugins
 codex plugin add ramp-up@erics-codex-plugins
 codex plugin add bdd@erics-codex-plugins
-codex plugin add excalidraw@erics-codex-plugins
+codex plugin add diagrams@erics-codex-plugins
 ```
 
 ## Refresh a plugin

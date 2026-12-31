@@ -1,18 +1,18 @@
-# Excalidraw
+# Diagrams
 
-Use `$excalidraw:excalidraw-diagrams` to create a JSON layout spec, an editable Excalidraw file and a hand-sketched SVG. The [skill](skills/excalidraw-diagrams/SKILL.md) includes an [example spec](skills/excalidraw-diagrams/references/delivery.spec.json).
+Use `$diagrams:excalidraw` to create a JSON layout spec, an editable Excalidraw file and a hand-sketched SVG. The [skill](skills/excalidraw/SKILL.md) includes an [example spec](skills/excalidraw/references/delivery.spec.json).
 
 ## Install
 
 [Register the local marketplace](../../README.md#install-from-a-local-checkout) once, then run
 
 ```sh
-codex plugin add excalidraw@erics-codex-plugins
+codex plugin add diagrams@erics-codex-plugins
 ```
 
 Start a fresh Codex session and try this prompt.
 
-> $excalidraw:excalidraw-diagrams Draw an orders API publishing events to a queue. Put the shipping worker in a separate network. Both networks block the connection between the queue and the worker. Mark the problem and explain it below the diagram.
+> $diagrams:excalidraw Draw an orders API publishing events to a queue. Put the shipping worker in a separate network. Both networks block the connection between the queue and the worker. Mark the problem and explain it below the diagram.
 
 ## Requirements
 
@@ -22,10 +22,10 @@ Visual review uses macOS Quick Look (`qlmanage`) or `rsvg-convert`. Quick Look m
 
 ## Verify the package
 
-From the repository root, run the tests with `python3 -B -m unittest discover -s plugins/excalidraw/tests`. To exercise rendering and inspect the example, open the PNG path printed by the last command.
+From the repository root, run the tests with `python3 -B -m unittest discover -s plugins/diagrams/tests`. To exercise rendering and inspect the example, open the PNG path printed by the last command.
 
 ```sh
-skill="$PWD/plugins/excalidraw/skills/excalidraw-diagrams"
+skill="$PWD/plugins/diagrams/skills/excalidraw"
 out="$(mktemp -d)"
 python3 -I "$skill/scripts/figure_gen.py" "$skill/references/delivery.spec.json" --out "$out"
 python3 -I "$skill/scripts/render.py" "$out/delivery.excalidraw"

@@ -41,10 +41,10 @@
       "category": "Productivity"
     },
     {
-      "name": "excalidraw",
+      "name": "diagrams",
       "source": {
         "source": "local",
-        "path": "./plugins/excalidraw"
+        "path": "./plugins/diagrams"
       },
       "policy": {
         "installation": "AVAILABLE",

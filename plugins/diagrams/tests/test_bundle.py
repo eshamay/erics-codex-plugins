@@ -6,7 +6,7 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
-SKILL = Path(__file__).resolve().parents[1] / "skills/excalidraw-diagrams"
+SKILL = Path(__file__).resolve().parents[1] / "skills/excalidraw"
 
 
 class DiagramTests(unittest.TestCase):
