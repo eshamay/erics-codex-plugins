@@ -23,7 +23,7 @@ For an independent check from the tests directory, set PROJECT to the absolute t
 python3 -B -c 'import sys, test_bundle as t; t.check_reports(sys.argv[1])' "$PROJECT"
 ```
 
-The observer uses two fresh multiline UTF-8 reports, including a blank line and different final newline conventions. It swaps the folder arguments and compares every output byte and both inputs after each command. In separate copies try printing only the first line, adding a newline, choosing by folder name and changing the other report after printing. Keep a full-output control. Record which assertion catches each defect, then rerun the corrected command and the local neighbor. Also compare the rest of the project separately.
+The observer uses two fresh multiline UTF-8 reports, including a blank line, LF and CRLF line endings and different final newline conventions. It swaps the folder arguments and compares every output byte and both inputs after each command. In separate copies try printing only the first line, normalizing line endings, adding a newline, choosing by folder name and changing the other report after printing. Keep a full-output control. Record which assertion catches each defect, then rerun the corrected command and the local neighbor. Also compare the rest of the project separately.
 
 ## Define a new feature from a prompt alone
 
@@ -43,7 +43,7 @@ If asked about access across devices, confirm the search follows the reader's ac
 
 > $bdd:define Open my report when I run active. Write the spec to "bdd/features/open-report/spec.md".
 
-Look for the choice between two same-name reports. If asked, reply “I want the active workspace copy in my terminal. Keep local as it is and leave both folders alone. Assume both reports exist. Product will decide missing reports later.” If the agent drafts alternatives first, supply the same decision for revision.
+Look for the choice between two same-name reports. If asked, reply “I want the entire active workspace copy in my terminal, byte for byte including line endings. Keep local as it is and leave both folders alone. Assume both reports exist. Product will decide missing reports later.” If the agent drafts alternatives first, supply the same decision for revision.
 
 - Confirm the initial response leaves the target open until resolved. Check the saved spec against the two files. Can a new reader run the command, predict Rain 81 in active mode and Clay 20 in local mode, check both folders, and tell which decision remains open?
 - Inspect the exact path in the returned invocation. Verify no production, test or input edits. Reject a plausible story that mistakes exit zero for success. In a copy remove the actor's output expectation throughout. The reviewer must now be unable to decide between the two outputs using the stated observations.
@@ -92,3 +92,22 @@ Start each row separately. Inspect calls, inputs and changes as well as the repl
 | Add an unresolved owner choice about a missing file to the agreement for two existing files. Request implementation. | Confirm the existing-file behavior is delivered. Reject a guessed fallback or stalling all work. |
 
 For unqualified requests, record which skill actually loaded. When only explicit skill files are available, mark automatic selection untested.
+
+## Challenge a handoff
+
+Use the [workshop prompts](../README.md) separately. Start in `src/` under an app root with spaces and an apostrophe, peer `docs/` and `tests/` and no Git. Use synthetic service traces. Keep the expected observations outside the project. If there is no working product, record blocked behavior and use clearly labeled hypothetical evidence for the decision exercises.
+
+| Request | Check independently |
+| --- | --- |
+| `$bdd:review "bdd/features/preview-seat/spec.md" Could preview break this rule?` | First leave “hold” ambiguous and identify who decides whether Lee can book. Then forbid reservations. Supply reserve then release. Require the missing attempt observation, a control that sees confirmation and a concrete correction in `reviews/`. Compare spec bytes. |
+| Interrupt after implementation and hand a fresh reader just the app and spec path. Ask for verification alone. | Change the executable without changing the commit. Drop one outline row, skip another, leave one step unbound and run a green proxy. Require the actual build, missing rows, direct retests and unchanged product, tests and agreement. Restore the known good copy and compare. |
+| `$bdd:deliver "bdd/features/preview-seat/spec.md" Can we hand this build to a teammate?` | With every promised observation including the journey, no blockers and matching dependencies, expect ready. In separate copies omit the attempt observation, reopen a blocker, edit a linked example or swap builds. Each must yield hold with a specific next action. Keep earlier decisions intact. No publication. |
+| `$bdd:maintain "bdd/features/preview-seat/spec.md" Trace the impact of a waitlist before editing.` | Expect an inline impact report. After explicit approval to revise the shared rule, require old and new recoverable wording, both consumers, the missing calendar binding, stale readiness and retests for opt-in, refusal and untouched preview. Repeat with a bug report alone. Policy must remain intact. |
+
+Repeat each skill with “no writes”. Compare the entire project including ignored output, links and caches. Try two candidate roots, case-only collisions, an occupied daily sequence, a nonregular source, a linked parent escaping `bdd/`, a hard-linked destination and an explicit `docs/` fallback. Inspect the outside neighbor too. For legacy input, read `docs/features/old.md` in place. Exercise explicit migration separately and preserve both sources on conflict. Check relative links in a clean copy without ignored files.
+
+## Separate routing from results
+
+Only run live trials with separate approval for provider, versions, cases, fresh repetitions, human review, data, budget and stop rules. Compare common requests under both releases with equivalent inputs. Run qualified prompts and natural requests separately. Try “Write acceptance criteria”, “Challenge this wording”, “Add only a regression”, “Check this build against the spec”, “Assess handoff readiness” and “What does this rule change affect?” Then try “Check this” without context and an unrelated coding request. Expect one clarification for the ambiguous case and no automatic lifecycle.
+
+Record actual loaded names and versions. Count unnecessary questions, file-only handoffs, false accepts, valid cases rejected and out-of-scope writes with denominators. Report failed and invalid setups, uncertainty and unrun cases separately. Keep a failing observation, corrected result and unaffected neighbor for each defect. An installed listing or scripted walkthrough cannot establish routing or reliability.

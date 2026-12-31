@@ -35,6 +35,47 @@ $bdd:maintain "bdd/features/preview-seat/spec.md" Offer a waitlist when full. Sh
 
 You can also ask “Define this, then implement the saved agreement locally.” Only requested stages run, in order, with the exact saved file passed on once. An unsaved handoff, uncertain target, missing permission or open policy pauses dependent work. For tests only, say so when requesting implementation. For a new app, first agree on a small journey someone can try. Verification needs a working entry point.
 
+## What would catch the wrong booking?
+
+Here are two examples for the agreement. Start each with fresh data.
+
+```gherkin
+Feature: Preview a workshop seat
+  Scenario: Preview leaves the last seat available
+    Given Tuesday has one seat left
+    When Sam previews Tuesday
+    Then Sam sees one available seat
+    And the booking service receives no reservation request from Sam
+    And Lee can book that seat
+
+  Scenario: Lee books before Sam confirms
+    Given Sam previewed Tuesday's last seat and Lee has since booked it
+    And Wednesday has space
+    When Sam confirms Tuesday
+    Then Sam sees that Tuesday is full
+    And Lee keeps the only Tuesday booking
+    And Sam has no booking on either day
+```
+
+**Review.** A preview that reserves and immediately releases the last seat can fool a count check. Record this counterexample in `reviews/`. Observe requests throughout preview. In a separate synthetic run, confirm a booking and make sure the observer sees it. An empty trace from a disconnected observer proves nothing.
+
+**Implementation.** Reproduce the request through preview and add a regression that fails on that attempt. After a focused fix, rerun the check, confirm ordinary booking still works and repeat the journey. Save commands, versions and gaps in `implementation/`.
+
+**Verification and handoff.** A teammate starts from the spec and identifies the build actually running. Suppose the first independent report in `verification/` contains these results.
+
+| Promise | Observation | Status |
+| --- | --- | --- |
+| Show one seat | Sam sees one | Pass |
+| Send no reservation request | The service recorded reserve and release | Fail |
+| Preserve Lee’s booking | The two-member case was skipped | Unrun |
+| Explain that Tuesday is full | Only the service response was available | Blocked on the display |
+
+Record **hold** in `delivery/`. After a correction, save a new report linked to the failure. Check the request trace, Lee’s sole booking, Sam’s screen and both days on the same candidate. Recommend **ready** only with every essential outcome supported and blockers resolved. The [evidence guide](skills/verify/references/evidence.md) explains how to compare observations. Delivery stops at a local decision.
+
+**If the app uses an assistant**, separate what Sam authorized from the assistant’s attempted actions, the service’s durable changes and the reply Sam saw. After a lost reply, check for a receipt tied to that request. Without one, the outcome may be unknown. Retrying could book twice. One synthetic run only establishes what happened on that occasion.
+
+**A week later**, the organizer wants a waitlist. The impact request above stays inline. Does Sam have to opt in? Suppose the organizer says yes and authorizes the revision. Preserve the old rule (“Show full”) and new rule (“Show full and offer the waitlist, join only after opt-in”) in `changes/`. Trace both the booking page and the member calendar to the shared capacity rule. Flag older results as stale for affected outcomes. Retest the offer and refusal on both surfaces. Declining leaves Sam off the list and Lee booked. Preview still sends no reservation request.
+
 ## Where the project keeps its history
 
 Use the actual app root, even when working in `src/`. Choose a stable kebab-case slug independent of the title. Resolve multiple roots, case variants or matching features before saving. Never pick the newest file. A larger project might grow this tree over time.
@@ -84,4 +125,4 @@ For an upgrade, run `codex plugin remove bdd@erics-codex-plugins` before the add
 
 Version 0.2.0 changes the commands without aliases. Replace `$bdd:feature-spec` with `$bdd:define`. Replace `$bdd:implement-spec` with `$bdd:implement` for changes or `$bdd:verify` for checks.
 
-Keep existing Markdown, including `docs/features/`, in place. Supply the quoted path, unique slug, feature folder, attachment or pasted text. There are no required IDs or headings. Agree on a safe feature folder for new notes. If the input exists only in chat, ask to save it through define for a durable handoff. Only an explicit migration moves the original into `bdd/`, repairs authorized links and designates one canonical file. Preserve the original on conflict.
+Keep existing Markdown, including `docs/features/`, in place. Supply the quoted path, unique slug, feature folder, attachment or pasted text. There are no required IDs or headings. Agree on a safe feature folder for new notes. If the input exists only in chat, ask to save it through define for a durable handoff. For example, `$bdd:verify "docs/features/preview.md" Check the current build` leaves that file intact. Only an explicit migration may move it into `bdd/features/preview-seat/spec.md`. Check for conflicts first, repair authorized relative links and identify the single canonical file. Keep both originals on conflict. Never write a replacement BDD document outside `bdd/`.

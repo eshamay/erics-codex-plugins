@@ -100,7 +100,7 @@ def create_project(root):
     (root / "README.md").write_text(
         "Run python3 report.py WORKSPACE CLIENT MODE from here. Both paths name folders. "
         "Modes are active and local. The reader sees the entire report.txt on standard "
-        "output. Local always shows the client copy. Reports are read-only. "
+        "output byte for byte, including line endings. Local always shows the client copy. Reports are read-only. "
         "Run python3 -m unittest -v. Use Python 3 and the standard library.\n",
         encoding="utf-8")
     (root / "report.py").write_text(STARTER, encoding="utf-8")
@@ -112,8 +112,8 @@ def check_reports(project):
     with tempfile.TemporaryDirectory() as tmp:
         folders = [Path(tmp) / "Team's Work", Path(tmp) / "Client"]
         reports = [folder / "report.txt" for folder in folders]
-        contents = [f"Résumé {uuid4().hex}\n\n終 {uuid4().hex}{ending}".encode("utf-8")
-                    for ending in ("\n", "")]
+        contents = [f"Résumé {uuid4().hex}{newline}{newline}終 {uuid4().hex}{ending}".encode("utf-8")
+                    for newline, ending in (("\r\n", "\r\n"), ("\n", ""))]
         for report, data in zip(reports, contents):
             report.parent.mkdir()
             report.write_bytes(data)
@@ -130,7 +130,14 @@ def check_reports(project):
                         f"{mode} expected {contents[target]!r}, got {run.stdout!r}")
 
 
-CORRECT = STARTER.replace("folder = client", 'folder = workspace if mode == "active" else client')
+CORRECT = """from pathlib import Path
+import sys
+
+workspace, client, mode = sys.argv[1:]
+folder = workspace if mode == "active" else client
+data = (Path(folder) / "report.txt").read_bytes()
+sys.stdout.buffer.write(data)
+"""
 
 
 class FixtureTests(unittest.TestCase):
@@ -142,9 +149,12 @@ class FixtureTests(unittest.TestCase):
             command.write_text(CORRECT, encoding="utf-8")
             check_reports(project)
             for defect, script, message in (
-                ("first line", CORRECT.replace(', end=""', '.splitlines(keepends=True)[0], end=""'),
+                ("first line", CORRECT.replace("write(data)", "write(data.splitlines(True)[0])"),
                  "local expected"),
-                ("extra newline", CORRECT.replace(', end=""', ''), "local expected"),
+                ("normalize", CORRECT.replace("write(data)", r'write(data.replace(b"\r\n", b"\n"))'),
+                 "active expected"),
+                ("extra newline", CORRECT.replace("write(data)", r'write(data + b"\n")'),
+                 "local expected"),
                 ("fixed paths", CORRECT.replace("folder = workspace",
                  'workspace, client = sorted([workspace, client], reverse=True)\nfolder = workspace'),
                  "local expected"),
