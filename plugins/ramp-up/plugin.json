@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "ramp-up",
-  "version": "0.2.0",
-  "description": "Save and execute a research workflow in one session, verify a knowledge base and write a practical tutorial in readable engineering prose."
+  "version": "0.4.1",
+  "description": "Write a research-backed narrative tutorial for experienced developers new to a topic, or build a separate follow-up challenge from a tutorial."
 }

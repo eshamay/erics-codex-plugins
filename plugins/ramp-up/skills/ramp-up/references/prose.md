@@ -1,35 +1,47 @@
-# Engineering prose for a tutorial
+# Narrative engineering prose
 
-The final Ramp-Up uses the engineering voice. At the teaching step, read the complete local [phrase and pattern rules](../rules/banned-phrases.md), [shared writing rules](../rules/output-core.md) and [engineering voice](../rules/engineering-voice.md). Resolve all paths from this skill's directory, including in a cached install. The bundled files need no separate plugin or network access. Respect higher-priority instructions, including any explicit opt-in requirement. Never infer permission to change settings or extend the voice to other work.
+Both skills use the Technical Engineering Summary voice for every authored document. Apply it to introductions, explanations, captions, tasks, feedback and solutions. Before drafting, read the complete [phrase rules](../rules/banned-phrases.md), [shared writing rules](../rules/output-core.md) and [engineering voice](../rules/engineering-voice.md). Resolve paths relative to this guide in the installed package. The bundled rules and checker work without a second plugin.
 
-## Write for someone doing the work
+## Tutorial introduction
 
-Start where a new reader can follow. Explain the topic in terms of a problem the learner recognizes, why the problem matters and what the reader will practice. Identify any assumed knowledge and distinguish work the reader will run from examples they will interpret. A follow-up should briefly recover the facts it depends on, even when the earlier guide is available.
+Every ramp-up starts with `## Introduction` as its first section immediately after the four header fields. This orientation precedes the engineering voice’s problem statement. It applies to the tutorial only.
 
-Introduce the running example before asking the reader to judge it. Name the participants and the objects they work with. Explain the starting state and walk through an ordinary request from input to expected result. Then change one fact and ask the learner what the difference means. Keep the diagnosis for the exercise. When moving from the example to a lab or decision, explain how the next step uses the preceding result.
+Begin with what the subject means in plain language. Give the background an experienced engineer needs to recognize where it arises and why anyone uses it. Explain how the few concepts needed to follow the argument relate to one another. Leave specialist detail for the body. End with a short, topic-specific preview that connects the path through the tutorial to the judgment or understanding the reader will gain. This preview belongs in the introduction even when other writing guidance discourages describing a document’s structure.
 
-Show what the learner can observe, explain what causes it and give the reader enough information to decide what to do. Use the technical names they will encounter in the exercise. Introduce each unfamiliar term in the sentence where the learner needs it. Preserve uncertainty when the evidence cannot settle a question.
+Use connected prose. Move the opening incident, detailed example, test result, code or procedure to a later section. A glossary or list of headings cannot supply this orientation.
 
-Write explanations in full sentences and connected paragraphs. Use active verbs and name who or what performs each action. Give the reasoning room to unfold within the requested budget. Remove generic introductions and repeated conclusions. Use tables for comparisons, lists for parallel steps and short labels for data. A table of values cannot replace the explanation of how to interpret them.
+## Narrative and terminology
 
-For example, a compressed note might read "Timeout. Unknown outcome. No retry. Check log."
+Before a passage relies on a term, explain the concept in ordinary language and give it its technical name. Spell out each acronym and identify relevant aliases. Introduce participants and responsibilities before describing interactions. Check titles, headings, tables, captions and snippets for unexplained first appearances. A glossary cannot repair an earlier unexplained dependency.
 
-A learner needs to know why the timeout changes the next step. "The client stops waiting before it receives a reply. The service may already have saved the record, so sending the same request again could create a second copy. Look up the original request in the service log before you decide whether to retry."
+Write connected paragraphs in complete sentences. Name the actor, action and consequence. Trace cause and effect across sections so the reader can follow without a conversation, research notes or linked sources. Use short headings, tables for comparisons and lists for parallel items. Explain the significance of the comparison in prose.
 
-Use examples from the learner's subject. A reader studying poetry needs the same precision about what to listen for without borrowing the language of service operations.
+## Document boundaries
 
-## Keep the tutorial usable
+In a tutorial, explain behavior directly. Inline code and fenced code blocks can illustrate an operation, configuration or data format. Introduce what the reader is seeing and explain the outcome and why it follows. For example, a database insert can show how a unique award identifier prevents a second credit. Explain what happens on a duplicate without asking the reader to change the identifier or predict the score. Check code comments and surrounding prose as well as headings. A task followed immediately by its answer still belongs in a challenge.
 
-Apply the engineering guidance on clear explanations, evidence and limitations. Preserve the required learning sequence, feedback and capstone. Use the destination's required formatting and links to the KB even where a rule for a standalone engineering memo assumes a different format. Use the engineering header when compatible, with a supported author identity and the actual dates and audience. Never invent authorship, a tracking ticket, evidence or dates to fill a template. Cite sources at the relevant sentences, using the engineering footnote convention where compatible.
+A separate challenge may ask the reader to act. Explain what the task demonstrates, how the starting conditions affect the outcome and why the feedback follows. Use the same narrative voice throughout the solution. Keep the learner's task and the answer distinguishable.
 
-## Check the saved result
+## Evidence and format
 
-Run the bundled [checker](../scripts/check_draft.py) with Python 3. Replace both paths with the resolved paths. The skill directory contains SKILL.md.
+Use the four engineering header fields under the title. Give accurate authorship and dates, and name the audience. Follow the engineering progression from problem through mechanics and constraints to consequences. Preserve subject background that explains a design choice. Omit drafting history. Include Tracking only when a real work item applies. Put numbered source footnotes last, with a marker after the claim and a short descriptor followed by the accessible source URL. When a permitted source has no shareable URL, cite its title, edition and section or line number by description alone. Never invent a tracker, source or measurement. Respect explicit destination requirements.
+
+## Review each document
+
+The [draft checker](../scripts/check_draft.py) lives under the parent of this guide's `references` directory. From either skill, resolve that same directory as `RAMP_UP`. Run this check for each saved document, substituting its actual path for `DOCUMENT`.
 
 ```sh
-python3 "<skill directory>/scripts/check_draft.py" --voice engineering "<absolute path to the Ramp-Up.md file>"
+python3 "$RAMP_UP/scripts/check_draft.py" --voice engineering "$DOCUMENT"
 ```
 
-Correct applicable errors in the tutorial and rerun the check. Inspect warnings. If a specific user or destination requirement conflicts with a formatting check, preserve that requirement, check it separately and disclose the exact exception. Do not disable checks or report a failed run as clean. When Python or a required resource is unavailable, perform a manual review and identify the skipped check.
+For every tutorial, also run the [introduction checker](../scripts/check_introduction.py) on its actual path, even when the filename is custom.
 
-The checker cannot tell whether a learner understands the explanation. Read the opening on its own. Before the first question, could a learner describe the goal, the starting conditions and what a correct result looks like without consulting any other file? Read each passage in sequence and follow the relevant engineering and shared checklists. Can a newcomer explain why the action works, predict the result, distinguish a failure and recover using only the notes? Rewrite any passage that makes the reader supply a missing step. Check every factual change against the saved KB. Compare code, commands, expected output, quotations, numbers, citations and links with the verified examples, then rerun the affected tests. Keep review notes out of the tutorial.
+```sh
+python3 "$RAMP_UP/scripts/check_introduction.py" "$DOCUMENT"
+```
+
+The checker verifies placement and an opening paragraph. Read only the introduction before reviewing the body. A newcomer must be able to explain what the topic is, where it arises, why it matters, how its central ideas connect and what the rest will teach them to decide or explain. If any answer needs a later section, revise the introduction and repeat the review. Check that the promised progression matches the body.
+
+Correct errors, inspect warnings and run the check again after revisions. Explain any unresolved finding or destination conflict in the delivery report. If the rules, checker or Python are unavailable, report the missing check and review the text manually against the available guidance. Never report an unrun check as successful.
+
+Walk through the shared and engineering checklists. Read the whole document in order as a developer new to the topic. Check that every dependency is explained before use, every central claim has support and the prose carries the reasoning. Review the document boundary separately. The checker cannot detect a disguised exercise or a missing definition. Recheck changed claims, links and outputs after editing. Keep review notes outside the learner's document.

@@ -1,30 +1,41 @@
 # Ramp-up
 
-Ask for a research-backed guide when you want to learn how to perform a task independently. The skill saves its plan and execution prompt, reopens the file and runs it in the same session. The final tutorial uses the bundled engineering writing guidance to explain why the steps work and how to recognize mistakes.
+**Author:** Codex<br>
+**Created:** 2026-12-29<br>
+**As of:** 2026-12-30<br>
+**Audience:** Software developers and plugin maintainers
 
-## Try it
+An experienced developer who encounters a new system needs to understand the problem it solves before its terminology makes sense. The tutorial introduces that problem, names the participants and follows their interactions. The separate challenge gives a reader who has finished the tutorial a way to apply that understanding.
 
-Follow the [local installation instructions](../../README.md#install-from-a-local-checkout) for `ramp-up@erics-codex-plugins`. In a fresh Codex session, open an empty notes directory and try this request.
+## Tutorial
+
+Install `ramp-up@erics-codex-plugins` from the local marketplace and start a fresh Codex session. Both skills come with that installation.
 
 ```text
-$ramp-up:ramp-up I'm new to cloud identification. Teach me to distinguish three common cloud types from observations and explain when I am uncertain. Use public weather agency guides, include a short outdoor exercise and save here with prefix Clouds. Use the engineering voice rules for the tutorial.
+$ramp-up:ramp-up Explain Amazon Simple Queue Service to me. I build web applications but have never operated a message queue. Cover its purpose, delivery guarantees, alternatives, failure modes and operational tradeoffs. Save here with prefix Amazon SQS.
 ```
 
-The skill creates three Markdown files in order.
+The result is one file, `Amazon SQS - Ramp-Up.md`. Its first section, `## Introduction`, defines the topic, places it in an engineer’s work and explains why it matters. It connects the core concepts and previews what the reader will learn to decide before any detailed example. The tutorial explains why teams use the technology, the problem it addresses, its benefits and drawbacks, common pitfalls and where it fits in a system design. The author adapts that coverage to the topic, investigates gaps in the knowledge base and includes other relevant findings from the research.
 
-1. `Clouds - Research Workflow.md` records the plan, source constraints and instructions that the skill executes immediately. You do not need to paste a kickoff or approve the saved plan.
-2. `Clouds - Knowledge Base.md` records the evidence and its limits. The skill checks the saved claims and citations before drafting the lesson.
-3. `Clouds - Ramp-Up.md` introduces the subject and the observation you will make. It walks through an ordinary example before asking you to interpret a new one, with practice and feedback along the way.
+Illustrative code blocks belong in the tutorial when they help explain behavior. An insert into an awards table can show why a second delivery leaves the player's score unchanged. Asking the reader to change the insert and predict the score is an assignment for `$ramp-up:challenge`.
 
-The result links to the files and describes the checks and gaps. An explicit request such as "save the plan only" defers execution. If required evidence is inaccessible or a file already exists, the skill preserves existing work and reports the obstacle. To resume, identify the saved workflow and any work you want to continue. A request for a quick explanation does not require this workflow.
+The workflow and knowledge base stay internal unless requested. A plan-only request saves the workflow for later execution. A resume request names the saved workflow. The skill preserves existing notes and applies the tutorial rules even when the saved plan calls for exercises.
 
-## Writing and verification
+## Follow-up challenge
 
-The [workflow pattern](skills/ramp-up/references/workflow.md) includes a self-contained writing brief. The [prose guide](skills/ramp-up/references/prose.md) explains how to use the bundled engineering rules and Python 3 checker. The checker catches wording and format issues. A separate review checks whether a learner can follow the reasoning, use the examples and recover from a mistake. The skill reports checks it cannot run and any format exceptions the destination requires.
+```text
+$ramp-up:challenge Use "Amazon SQS - Ramp-Up.md" to create a design challenge about a worker that stops after saving an order. Keep it local and use no cloud resources.
+```
 
-The rules apply to the final tutorial within the user's instructions. If your environment requires an explicit opt-in, include "Use the engineering voice rules for the tutorial" in your request. No separate voice plugin is needed. The checker uses only the Python standard library.
+The challenge skill reads the selected tutorial and writes `Amazon SQS - Challenge.md` beside it. The original tutorial stays intact. When several tutorials match, the skill asks which one to use. The follow-up can include a worked exercise, a lab or a design decision. Its explanation connects the expected outcome, failure symptoms and recovery to the concepts in the tutorial.
 
-## Maintain the bundled rules
+An explicit request for both documents completes and verifies the tutorial first. Practice stays in the challenge file. A request for the tutorial alone creates no follow-up.
+
+## Writing and checks
+
+Both skills use the Technical Engineering Summary voice. The shared prose guide explains first use of terms, narrative review, source footnotes and the bundled Python checker. The tutorial also has a structural check for a dedicated introduction. A reviewer reads that section alone to verify that it orients a newcomer. Companion notes and challenges keep their own openings. Where a personal instruction requires explicit consent, include “Use the Technical Engineering Summary voice” in the request.
+
+## Package maintenance
 
 The package includes the engineering rules and checker from voice-rules 1.0.0. Update them at the source and regenerate the copies. From the repository root, set `VOICE_RULES_ROOT` to the upstream voice-rules directory containing `scripts/vendor-into.sh`. The refresh needs Bash and jq only during development.
 
@@ -39,4 +50,4 @@ python3 -B -m unittest discover -s plugins/ramp-up/tests
 python3 scripts/validate-plugins.py
 ```
 
-Check the provenance stamps, update the version here and bump the ramp-up manifest when refreshing. Exercise the [acceptance scenarios](tests/scenarios.md) before release. Loading [the skill by path](skills/ramp-up/SKILL.md) tests its behavior separately from marketplace discovery.
+Check the provenance stamps, record the upstream version here and bump the plugin version when refreshing. Run the acceptance scenarios in `tests/scenarios.md`. Loading a skill by path checks its behavior independently of marketplace discovery.

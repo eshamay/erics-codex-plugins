@@ -3,7 +3,7 @@
 Install individual plugins from one local [marketplace](.agents/plugins/marketplace.json). Each directory in [plugins/](plugins/) is a separate package with its own version.
 
 - [Plan and handoff](plugins/plan-and-handoff/README.md) turns a brief into a plan and a kickoff for a fresh execution session.
-- [Ramp-up](plugins/ramp-up/README.md) saves and runs a research workflow in one session, verifies the knowledge base and teaches the subject in readable engineering prose.
+- [Ramp-up](plugins/ramp-up/README.md) gives experienced developers a narrative introduction to an unfamiliar topic. Use `$ramp-up:ramp-up` for the tutorial and `$ramp-up:challenge` for separate follow-up practice.
 
 ## Install from a local checkout
 
