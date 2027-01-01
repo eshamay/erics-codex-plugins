@@ -33,14 +33,14 @@ For pasted or attached input without a durable source, save a note only with an 
 
 Read-only means inline findings and zero project writes. In all modes, isolate generated output and caches in authorized disposable copies or report blocked.
 
-## Attempt to disprove each outcome
+## Select independent evidence
 
-Use the [evidence guide](references/evidence.md) for check reconciliation, false passes, partial access, effects and variable model behavior.
+Keep verification proportionate to the feature’s goals, implementation and risks. Exhaustive proof is never a release requirement. Honor mandatory project checks, essential criteria, safety and authorization. Use the [evidence guide](references/evidence.md) selectively.
 
-1. Before running anything, derive expected results from the agreement independently of implementation notes. List every critical Then, outline row and preserved neighbor. Map to exact named checks or manual observations, including attempts as well as final state.
-2. Inspect current edits and identify the artifact actually loaded. Match it to the requested candidate including relevant local changes. Treat mismatches and superseded results as stale. A passing run elsewhere cannot verify this build.
-3. Exercise the real trigger and surface with fresh distinguishing data in an authorized isolated setting. Compare expected with executed cases and skips. Attempt a plausible false pass using a separate disposable control. Keep the candidate and its checks untouched. Record where the observation stops.
-4. Report pass, fail, blocked or unrun per outcome with reason. Missing, skipped, indirect or stale evidence cannot support a pass. Give the smallest retest for each gap. Flag essential gaps, failures and blocking findings for a delivery hold.
+1. Before inspecting developer results, derive expectations from the agreement. Map each critical assertion, applicable outline row and preserved neighbor to an independent observation, including relevant attempts and final state.
+2. Identify the loaded artifact and match it to the requested candidate including relevant local edits. Treat mismatches and superseded results as stale. Before proposing, running or repeating any check, review coverage and reuse current independent evidence. For discretionary checks, name the plausible failure, who it affects and how either result changes implementation or release. Skip checks that change neither.
+3. For material gaps or requested fresh checks, use the smallest credible observation of the real trigger and surface with distinguishing data in authorized isolation. After changes, focus retests on affected outcomes and credible regressions. Use a disposable control only to resolve a material doubt about the observation. Keep the candidate and its checks untouched.
+4. Compare expected and executed cases and skips. Record pass, fail, blocked or unrun per outcome with reasons. Never credit a skipped check or substitute a proxy for a missing direct observation. Report **pass** once current evidence supports the essentials and no material blocker remains. Record optional limits without reopening work. Flag material defects, unsupported essentials and specific safety or authority issues with the affected scope and smallest useful resolution.
 
 ## Save only verification evidence
 

@@ -1,9 +1,10 @@
 # BDD for Codex
 
-Start with one example of what a person should be able to do. Save it in the app and give a teammate the path. Each skill can work alone, even without Git, a test runner or a prior conversation.
+Start with one example of what a person should be able to do. Use `$bdd:run` to coordinate a feature from definition through delivery, or choose any of the six standalone skills for a single task. The standalone skills can work without Git, a test runner or a prior conversation.
 
 | I want to… | Ask Codex | Result in `bdd/features/<slug>/` |
 | --- | --- | --- |
+| Coordinate a feature with subagents | `$bdd:run` | Phase reports and a local checkpoint in `runs/<run-id>/` |
 | Turn an idea or bug into an agreement | `$bdd:define` | `spec.md` with examples, decisions and checks |
 | Find loopholes in the wording | `$bdd:review` | Counterexamples in `reviews/` |
 | Change behavior or add tests for an agreed example | `$bdd:implement` | Authorized app and test changes, developer checks in `implementation/` |
@@ -11,9 +12,40 @@ Start with one example of what a person should be able to do. Save it in the app
 | Decide whether a teammate can accept the result | `$bdd:deliver` | Local ready or hold recommendation in `delivery/` |
 | Trace the impact of a changed rule | `$bdd:maintain` | Revisions and retests in `changes/`, rule edits only with permission |
 
-Use the qualified commands above. There’s no bare `$bdd` command. If “check this” could mean reviewing wording or exercising a build, specify which. For a go or hold decision from existing evidence, use `$bdd:deliver` directly. Use `$bdd:verify` to check what a run proves and `$bdd:review` to challenge the wording. Add “Report inline, no writes” to leave the project untouched, including generated reports and caches.
+Use the qualified commands above. There’s no bare `$bdd` command. If “check this” could mean reviewing wording or exercising a build, specify which. For a go or hold decision from existing evidence, use `$bdd:deliver` directly. Use `$bdd:verify` to check what a run proves and `$bdd:review` to challenge the wording. For a standalone request, add “Report inline, no writes” to leave the project untouched, including generated reports and caches.
 
-## Start in your app
+Across all skills, verification stays proportionate to the feature’s goals, implementation and risks. Exhaustive proof is never a release requirement. Every assignment carries this rule. BDD states it in each specification, its embedded evidence plan and any separate plan it creates or updates. No extra file is needed.
+
+For a change to Tuesday’s preview label, reuse current checks that tie the caption to the right action. If the wording depends on locale, a second locale may reveal a defect. Skip unrelated load trials. Mandatory project checks still apply.
+
+## Run a feature
+
+Use Codex with subagents enabled and Python 3.10+ on a POSIX system. Start in the app root. Choose one of these requests.
+
+```text
+$bdd:run Let members preview the last workshop seat without reserving it. Keep delivery local.
+$bdd:run "bdd/features/preview-seat/spec.md" Implement and verify the agreed behavior locally.
+```
+
+Settle the examples, edit permissions, verification environment and delivery target up front. The coordinator delegates review, implementation and independent checks without asking you to transfer prompts. Workers return short summaries and paths to the evidence. Set a correction limit at kickoff or use the default of five. A repeated failure without progress stops the loop early.
+
+A proven material defect goes back for correction. If missing evidence could change acceptance or safety, the coordinator delegates the smallest authorized check or holds the affected work. Once the essential outcomes are supported and no blocker remains, it recommends local readiness and records optional limitations.
+
+- **Locally ready** means the agreed outcomes passed on the same candidate. The standalone `$bdd:deliver` always stops at a local decision.
+- **Delivered** means a publication worker confirmed a matching pull request and returned its URL. To opt in, authorize the commit, push and PR for a specific repository, branch and base. The worker rechecks permission before each write and checks outgoing history before pushing. No force-push, merge or deployment.
+- **Hold** lists unresolved decisions and blockers together after independent work finishes. When all workers are busy, tasks wait in the queue. If delegation is unavailable, the coordinator saves pending work and holds. It never takes over a worker’s task. An access denial stops affected work immediately.
+
+### Resume a run
+
+Keep `bdd/features/<slug>/runs/<run-id>/` local and out of commits. The checkpoint tracks pending tasks, evidence and remaining corrections. Work pauses when the session ends. Resume explicitly in the same checkout.
+
+```text
+$bdd:run resume "bdd/features/preview-seat/spec.md"
+```
+
+If several runs share the agreement, append the run ID from the checkpoint to your request, for example `run ID preview-01`. A second resume reports the active run without starting another worker. After an interruption, the coordinator reconciles outstanding actions and rechecks the candidate before reusing evidence. A restart cannot clear a denial or reset the correction limit.
+
+## Use individual skills
 
 ```text
 $bdd:define Let members hold the last seat while they look at Tuesday's workshop.
@@ -126,7 +158,7 @@ codex plugin list --marketplace erics-codex-plugins --available --json
 codex plugin add bdd@erics-codex-plugins
 ```
 
-For an upgrade, run `codex plugin remove bdd@erics-codex-plugins` before the add command. Check for version `0.2.2` with `codex plugin list --marketplace erics-codex-plugins --json` and start a fresh session in your app. See the [acceptance exercises](tests/scenarios.md) for offline checks and separate routing trials.
+For an upgrade, run `codex plugin remove bdd@erics-codex-plugins` before the add command. Check for version `0.3.0` with `codex plugin list --marketplace erics-codex-plugins --json` and start a fresh session in your app. See the [acceptance exercises](tests/scenarios.md) for offline checks and separate routing trials.
 
 ## Migrating from 0.1.0
 

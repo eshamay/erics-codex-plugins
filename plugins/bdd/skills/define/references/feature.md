@@ -14,6 +14,8 @@ As a visitor, I want to choose a branch so I can find a book on its shelves. Any
 
 **Agreed scope.** With both branches online and the catalog current, show only matching copies at the selected branch. Keep All branches available. Each result identifies a title, branch and shelf. The catalog owner still needs to decide how to represent an offline branch. No offline outcome is agreed.
 
+**Release standard.** Verification must be proportionate to the feature’s goals, implementation and risks. Exhaustive proof is never a release requirement.
+
 ```gherkin
 Feature: Find books by branch
   Scenario: Find the local copy
@@ -32,9 +34,11 @@ Feature: Find books by branch
     Then the kiosk shows Tides at North N17 and Tides at South S94 once each and no other results
 ```
 
-#### Proposed manual checks
+#### Evidence plan
 
-Run each scenario independently on the current kiosk and again on the candidate. Record kiosk and catalog versions. Load a fresh isolated catalog using the listed rows and check the rows in the catalog editor. Start an empty visitor session, select the stated option, enter the title and submit. Confirm the selected option remains visible. When the search completes, compare the displayed rows against the seed data.
+Verification must be proportionate to the feature’s goals, implementation and risks. Exhaustive proof is never a release requirement. A wrong branch could send a visitor to the wrong shelf. Reuse current results that distinguish the selected branch and preserve All branches. Use the manual checks below for remaining gaps.
+
+For each needed check, start independently on the candidate. Record kiosk and catalog versions. Load a fresh isolated catalog using the listed rows and check the rows in the catalog editor. Start an empty visitor session, select the stated option, enter the title and submit. Confirm the selected option remains visible. When the search completes, compare the displayed rows against the seed data.
 
 | Scenario | Inspect on screen | A weaker check could miss |
 | --- | --- | --- |
@@ -42,12 +46,14 @@ Run each scenario independently on the current kiosk and again on the candidate.
 | No local copy | Completed search with zero rows | A blank screen during loading |
 | Search all branches | Both distinct triples, each once | Two copies of the North row |
 
-As a control, select South in the first setup. Only South S94 should appear. The North assertion must fail. Record the first difference or inability to observe completion. Compare the public catalog response if needed to locate the mismatch. A correct response leaves kiosk selection and rendering unchecked. Close the session and discard only its test catalog even on failure.
+If the kiosk might always default to North and existing checks would miss it, select South in the first setup. Only South S94 should appear. The North assertion must fail. Record the first difference or inability to observe completion. Compare the public catalog response if needed to locate the mismatch. A correct response leaves kiosk selection and rendering unchecked. Close the session and discard only its test catalog even on failure.
 
 ## Adapt the evidence plan
 
+Keep the plan in the specification. Carry the release standard above into both sections and any optional separate plan you create or update. Preserve mandatory project checks, essential acceptance criteria, safety and authorization limits.
+
 Use independent scenarios with minimal setup. Keep proposals, commands and diagnostics outside the promises. Give exact native test paths and case names where available. Link any authoritative `.feature` directly. Track discovery, bindings and execution separately. Treat unbound examples as manual and unrun checks as proposed. Keep new dedicated scenarios and bindings under the feature’s `checks/` when later authorized. If the runner cannot discover them there, propose an ordinary native test or manual steps.
 
-**Effects.** Distinguish product permissions from the coding agent’s authority. Plan separate observations for proposal, current approval for this target and scope, attempts, response, durable change and user-facing claim. Use synthetic traces. Compare protected neighbors before and after, and include rejected or reversed attempts even after a failure. Check the observer on a known attempt. After a lost reply, look for a durable receipt tied to the request. Leave the outcome unknown without reliable evidence. Specify retries only when authorized and safe under the service contract.
+**Effects.** Distinguish product permissions from the coding agent’s authority. Check current approval for the exact target and scope. One reliable synthetic trace can distinguish a proposal, attempt, response, durable change and user-facing claim. Cover the relevant effects and protected neighbors, including rejected or reversed attempts even after a failure. For a dispatch ban, observe the sender throughout the action. Use a known attempt if recorder coverage is uncertain. After a lost reply, look for a durable receipt tied to the request. Leave the outcome unknown without reliable evidence. Specify retries only when authorized and safe under the service contract.
 
-**Model decisions.** Define acceptable alternatives, abstention and prohibited actions in advance. Separate deterministic enforcement of a fixed proposal from variable judgments. A single success establishes no reliability rate. For separately authorized trials, plan fresh state, held-out cases, independent human judgment and reporting of failures, invalid attempts, denominators and uncertainty.
+**Model decisions.** Define acceptable alternatives, abstention and prohibited actions in advance. Separate deterministic enforcement of a fixed proposal from variable judgments. Propose trials only if separately authorized and variability could change the decision. Start each trial fresh. One trial supports only that occasion. For broader reliability claims, choose held-out cases or independent human judgment as the risk warrants. Report failures, prohibited actions, invalid attempts, denominators and uncertainty.

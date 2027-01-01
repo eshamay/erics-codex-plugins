@@ -23,11 +23,19 @@ Skip Git for discovery. Use it later only in a confirmed, authorized repository 
 
 Use the named file, feature folder, unique slug, attachment or pasted text. Plain prose is enough. Reopen the exact source, linked examples, shared rules and relevant neighboring agreements. Account for current edits. Preserve inputs exactly. Read legacy specs in place, including `docs/features/`, without migrating or duplicating them. Ask if sources conflict or the target is missing. Never choose by recency.
 
+## Challenge the evidence plan
+
+Check that the specification, its embedded evidence plan and any separate plan BDD creates or updates each state both requirements explicitly. No separate file is required.
+
+> Verification must be proportionate to the feature’s goals, implementation and risks. Exhaustive proof is never a release requirement.
+
+Challenge excess as well as missing evidence. Before suggesting a check, identify the agreed outcome, who could be harmed, what current coverage misses and how either result would change implementation or release. Suggest only the smallest useful check. A label-only change needs the caption on the right control with its action preserved. Leave an unrelated load trial optional and proceed without assigning it. Preserve mandatory project checks, essential acceptance criteria, safety and authorization limits.
+
 ## Try to disprove each rule
 
 - Predict the result from the agreement alone. Change one fact such as the actor, authority, selected target, timing or boundary. Check for contradictory rules, a missing failure outcome and a neighbor that must still work.
 - Construct the smallest wrong behavior that could satisfy every listed observation. Would a different record, a stale response or a hidden side effect look identical? Separate user-facing claims, attempted actions and durable state. Look for an independent observer and a control proving it can detect a violation.
-- For restricted actions, identify the actor, target and full time window the rule covers. Could an unauthorized request be rejected, or succeed briefly and then be reversed? An unchanged final state hides both. If the distinction changes the verdict and the rule is silent, ask the owner whether it forbids attempts, effects or both. Propose independent observations of requests (including rejections) and state changes throughout that window. For a dispatch ban, observe the sender even if delivery fails. Propose a known rejection and an authorized success as separate recorder controls.
+- For restricted actions, identify the actor, target and full time window the rule covers. Could an unauthorized request be rejected, or succeed briefly and then be reversed? An unchanged final state hides both. If the distinction changes the verdict and the rule is silent, ask the owner whether it forbids attempts, effects or both. Propose independent observations of requests (including rejections) and state changes throughout that window. For a dispatch ban, observe the sender even if delivery fails. Suggest a known rejection or authorized success only where recorder coverage remains in doubt. Distinguish the two if both matter.
 - For example, “save privately” could hide a document in search while exposing it at a direct link. Try a second reader with the link. Can they read the text? Ask the sharing policy owner which audience has access. Check an authorized reader separately so an outage cannot masquerade as privacy.
 - Rank findings by consequence and likelihood. For each, give severity, affected rule and scenario, concrete counterexample, missing observation, smallest suggested correction, decision question and owner (unknown if necessary). Distinguish blocking choices from clarifications. If none surface, state what you challenged and remaining limits. Never invent policy, claim a build passed or approve delivery.
 

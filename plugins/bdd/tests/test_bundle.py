@@ -18,6 +18,7 @@ PACKAGE = Path(__file__).resolve().parents[1]
 RESULTS = {
     "define": "spec.md", "review": "reviews/", "implement": "implementation/",
     "verify": "verification/", "deliver": "delivery/", "maintain": "changes/",
+    "run": "runs/<run-id>/state.json",
 }
 SKILLS = set(RESULTS)
 COMMAND = re.compile(r"\$bdd:([\w-]+)")
@@ -33,10 +34,15 @@ class BundleTests(unittest.TestCase):
             mode = path.lstat().st_mode
             self.assertTrue(stat.S_ISDIR(mode) or stat.S_ISREG(mode), path)
 
+    def test_run_entry_point(self):
+        folder = PACKAGE / "skills" / "run"
+        self.assertTrue((folder / "SKILL.md").is_file(), "missing run skill")
+        self.assertTrue((folder / "scripts" / "run.py").is_file(), "missing coordinator")
+
     def test_manifest_and_commands(self):
         manifest = json.loads((PACKAGE / "plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["name"], "bdd")
-        self.assertEqual(manifest["version"], "0.2.2")
+        self.assertEqual(manifest["version"], "0.3.0")
         self.assertNotIn("skills", manifest)
         self.assertFalse((PACKAGE / ".codex-plugin/plugin.json").exists())
 

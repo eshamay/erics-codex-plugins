@@ -28,7 +28,13 @@ Read legacy specs in place, including `docs/features/`. Preserve pasted or attac
 1. Reopen current sources and inspect local edits. Compare the reported behavior with the existing promise. A defect leaves policy intact. Separate proposed and approved changes. Identify decisions that alter scope or acceptance and who owns them. Ask only where needed.
 2. Find the authoritative text and its owner. Search links, rule terms and behavior across all consumers, including features with different names. For each, trace affected scenarios and outline rows through authoritative examples, bindings, fixtures, native test paths and case names or manual checks. Flag missing mappings, contradictory expectations and scope changes.
 3. Compare review, implementation, verification and delivery records with current paths and revisions or fingerprints of the spec, shared rules, linked examples, checks and fixtures. Identify the artifact or relevant source and configuration including dirty and untracked changes, excluding result notes. HEAD alone is insufficient. Mark superseded conclusions stale in the change note. Preserve prior files and link earlier failures. For proposals, distinguish what *would* expire.
-4. Give a focused retest for each affected journey and a preserved contrast. For example, if full workshops offer a waitlist, establish whether joining requires consent. Retest the offer across consumers. Declining should leave the visitor off the list and preserve the last seat holder's booking. If the agreement forbids preview requests, preserve that ban even for rejected attempts. Include attempted effects as well as final state.
+4. Before proposing retests, identify the affected outcome, who could be harmed and what current coverage misses. Reuse valid results. Limit retests to affected journeys and credible regressions, including a preserved contrast. Skip discretionary checks unless their results could change implementation or release. Preserve mandatory project checks, essential acceptance criteria, safety and authorization limits.
+
+For example, if full workshops offer a waitlist, establish whether joining requires consent. Plan a retest for affected consumers. Declining should leave the visitor off the list and preserve the last seat holder's booking. If the agreement forbids preview requests, preserve that ban even for rejected attempts. Include attempted effects as well as final state.
+
+Keep the evidence plan in the specification. State both requirements explicitly in each specification, embedded evidence plan and optional separate plan you create or update.
+
+> Verification must be proportionate to the feature’s goals, implementation and risks. Exhaustive proof is never a release requirement.
 
 ## Preserve history
 

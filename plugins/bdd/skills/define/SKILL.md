@@ -28,6 +28,14 @@ A sentence is enough. Under `$bdd:define`, “Build…” describes the goal unl
 3. Ask only about choices that change scope, safety or acceptance. Put the most consequential contrast first and show how the outcomes differ. Use the answer throughout and proceed without another kickoff. Wait for the answer before treating a choice as settled. Skip settled questions. If deferred or asked to draft without questions, record alternatives, affected scenarios and decision owner. Continue independent work.
 4. Write the story, scope and exclusions, rules, named Given/When/Then scenarios, assumptions, open decisions and evidence plan in Markdown. Mark draft or agreed and identify exactly which behavior the user settled. Never infer approval from silence. Link authoritative shared rules and executable examples by relative path instead of copying them. Map each critical Then to distinguishing data, an independent observation, a plausible false pass and a proposed retest. Use the [worked example and evidence guidance](references/feature.md) for formulation or effects.
 
+## Choose evidence
+
+Keep the evidence plan in the specification. State both requirements explicitly in each specification, embedded evidence plan and optional separate plan you create or update.
+
+> Verification must be proportionate to the feature’s goals, implementation and risks. Exhaustive proof is never a release requirement.
+
+Before proposing checks, identify the agreed outcome, who could be harmed and how. Reuse current coverage. Choose the smallest useful observation. Skip discretionary checks if neither result would change implementation or release. For a label change, check the caption on the intended button and preserve its action. Skip unrelated load and integration tests. Preserve mandatory project checks, essential acceptance criteria, safety and authorization limits.
+
 ## Save and stop
 
 - Under the app root, save one agreement at `bdd/features/<slug>/spec.md`. Choose a stable, short kebab-case slug and resolve collisions including case variants. Create only needed parents. Revise only an authorized draft, preserving unrelated edits.
