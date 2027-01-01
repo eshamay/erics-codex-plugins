@@ -23,6 +23,27 @@ REPORT = {"review": "reviews", "implement": "implementation", "verify": "verific
           "deliver": "delivery", "maintain": "changes"}
 
 
+LUNA = {"model": "gpt-6-luna", "reasoning_effort": "high"}
+SOL = {"model": "gpt-6.2-sol", "reasoning_effort": "medium"}
+ASTRA = {"model": "gpt-6.3-astra", "reasoning_effort": "high"}
+
+
+class RecordingHost:
+    """Observe native arguments before acceptance, including rejected attempts."""
+    def __init__(self, *catalog):
+        self.catalog = catalog
+        self.attempts = []
+        self.starts = []
+
+    def spawn_agent(self, *, message, **arguments):
+        self.attempts.append(dict(message=message, **arguments))
+        settings = {k: v for k, v in arguments.items() if k in ("model", "reasoning_effort")}
+        if settings and settings not in self.catalog:
+            raise ValueError("unsupported settings")
+        self.starts.append(arguments["task_name"])
+        return {"requested": settings, "confirmed": {"model": settings["model"]} if settings else {}}
+
+
 class RunTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
@@ -66,6 +87,91 @@ class RunTests(unittest.TestCase):
         self.start(*args, **options)
         self.step("clear")
         self.step("built")
+
+    def test_early_dispatch_and_resumed_fallback(self):
+        host = RecordingHost(LUNA)
+        choice = dict(worker="inventory", preferred=LUNA, available=host.catalog, reason="bounded")
+        command = [sys.executable, "-B", str(SCRIPTS / "run.py"), "prepare", json.dumps(choice)]
+        early = json.loads(subprocess.check_output(command))
+        receipt = host.spawn_agent(message="TRACE-37", **early["spawn_agent"])
+        self.assertEqual(host.attempts, [dict(task_name="inventory", fork_turns="none",
+                                              message="TRACE-37", **LUNA)])
+        self.start(early=[dict(phase="investigate", selection=choice, **receipt)])
+        self.step("clear")
+        self.send("pause", reason="offline")
+        self.send("resume")
+        other = RecordingHost(ASTRA)
+        choice = dict(worker="edit", preferred=SOL, available=other.catalog, reason="routine")
+        self.send("claim", task="2", authorized="implement", selection=choice)
+        receipt = other.spawn_agent(message="TRACE-37", **self.state["spawn_agent"])
+        self.assertEqual(other.attempts, [dict(task_name="edit", fork_turns="none",
+                                               message="TRACE-37", **ASTRA)])
+        self.send("observe", task="2", worker="edit", **receipt)
+        self.finish("built")
+        records = execute(SPEC, "status", {})["selections"]
+        self.assertEqual([(r["phase"], r["task"], r["requested"]) for r in records],
+                         [("investigate", "inventory", LUNA), ("implement", "2", ASTRA)])
+        self.assertEqual(records[1]["preferred"], SOL)
+        self.assertEqual(records[1]["fallback"], "unavailable")
+        self.assertEqual(records[1]["confirmed"], {"model": ASTRA["model"]})
+        for file in (HOME / "runs/first").iterdir():
+            self.assertNotIn("TRACE-37", file.read_text())
+
+    def test_required_override_blocks_before_correction_claim(self):
+        self.build(limit=1)
+        self.step("defect", finding="race")
+        host = RecordingHost()
+        choice = dict(worker="repair", preferred=ASTRA, available=host.catalog,
+                      reason="complex", exact=["reasoning_effort"])
+        self.send("claim", task="4", authorized="implement", selection=choice)
+        if "spawn_agent" in self.state:
+            host.spawn_agent(message="repair", **self.state["spawn_agent"])
+        self.assertEqual(host.attempts, [])
+        self.assertEqual(self.state["hold"], "blocked")
+        self.assertEqual(self.state["remaining"], 1)
+        self.assertEqual(self.claims().count("implement"), 1)
+        self.send("resume", candidate=A, resolved={"4": "resolved"})
+        choice.update(worker="repair2", exact=[])
+        self.send("claim", task="4", authorized="implement", selection=choice)
+        receipt = host.spawn_agent(message="repair", **self.state["spawn_agent"])
+        self.assertEqual(host.attempts, [dict(message="repair", task_name="repair2", fork_turns="none")])
+        self.assertEqual(host.starts, ["repair2"])
+        self.send("observe", task="4", worker="repair2", **receipt)
+        self.assertEqual(self.state["remaining"], 0)
+        held, started = execute(SPEC, "status", {})["selections"]
+        self.assertIsNone(held["requested"])
+        self.assertEqual(started["requested"], {})
+        self.assertEqual(started["fallback"], "unavailable")
+
+    def test_prompt_only_control_and_reconciled_handoff(self):
+        self.build(limit=1)
+        self.step("defect", finding="race")
+        host = RecordingHost(LUNA, ASTRA)
+        prompt = "Luna High TRACE-37"
+        for worker, setting in [("locate", LUNA), ("diagnose", ASTRA)]:
+            choice = dict(worker=worker, preferred=setting, available=host.catalog,
+                          reason="bounded" if worker == "locate" else "complex",
+                          escalated=worker == "diagnose")
+            self.send("claim", task="4", authorized="implement", selection=choice)
+            arguments = self.state["spawn_agent"]
+            self.assertEqual(arguments, dict(task_name=worker, fork_turns="none", **setting))
+            if worker == "locate":
+                # A successful worker, same prompt, both overrides lost in transit.
+                arguments.pop("model")
+                arguments.pop("reasoning_effort")
+            receipt = host.spawn_agent(message=prompt, **arguments)
+            self.send("observe", task="4", worker=worker, **receipt)
+            if worker == "locate":
+                self.finish("blocked", reason="reconcile")
+                self.send("resume", candidate=A, resolved={"4": "resolved"})
+        self.assertEqual(host.starts, ["locate", "diagnose"])
+        self.assertEqual(self.state["remaining"], 0)
+        first, second = execute(SPEC, "status", {})["selections"]
+        self.assertTrue(first["mismatch"])
+        self.assertEqual(first["requested"], {})
+        self.assertTrue(second["escalated"])
+        self.assertFalse(second["mismatch"])
+        self.assertEqual(second["requested"], ASTRA)
 
     def test_local_correction_and_independent_retest(self):
         self.build()
@@ -417,7 +523,7 @@ class RunTests(unittest.TestCase):
         # Exercise the public checkpoint interface in a fresh process for every decision.
         folder = Path("Installed skills") / "run" / "scripts"
         folder.mkdir(parents=True)
-        for name in ("run.py", "store.py"):
+        for name in ("run.py", "store.py", "dispatch.py"):
             (folder / name).write_bytes((SCRIPTS / name).read_bytes())
         command = [sys.executable, "-B", str(folder / "run.py"), SPEC]
         state = {}

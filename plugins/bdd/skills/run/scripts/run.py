@@ -5,6 +5,7 @@ import sys
 from pathlib import PurePosixPath
 from uuid import uuid4
 
+from dispatch import observe, prepare
 from store import fingerprint, runs, transaction
 
 
@@ -72,7 +73,23 @@ def start(s, spec, d):
     s.update(spec=spec, inputs={spec: fingerprint(spec)}, candidate=None, target=target,
              remaining=limit, events=[], receipts={}, ready=False, finding=None, methods=[],
              owner=uuid4().hex)
+    for early in d.get("early", []):
+        phase = early["phase"]
+        require(phase in ("investigate", "define", "challenge"), "invalid early phase")
+        result = select(s, early["selection"], phase, early["selection"]["worker"])
+        if "requested" in early:
+            observe(result["selection"], early)
     schedule(s, "review")
+
+
+def select(s, choice, phase, task_id):
+    result = prepare(choice)
+    record = result["selection"]
+    history = s.setdefault("selections", [])
+    require(all(r["worker"] != record["worker"] for r in history), "worker name reused")
+    record.update(phase=phase, task=task_id)
+    history.append(record)
+    return result
 
 
 def split(s, parts):
@@ -117,12 +134,23 @@ def claim(s, d):
             require(s["receipts"].get("audit") == s["receipts"]["commit"] and
                     s["receipts"].get("base_tip") and s["receipts"].get("branch_tip"),
                     "missing destination audit")
+    # Historical helper callers may lack settings. Never infer their choices.
+    dispatch = {}
+    if "selection" in d:
+        result = select(s, d["selection"], phase, t["id"])
+        if "hold" in result:
+            t.update(status="blocked", reason=result["hold"])
+            event(s, "blocked", task=t["id"], reason=t["reason"])
+            advance(s)
+            return {}
+        dispatch["spawn_agent"] = result["spawn_agent"]
     if s["correction"] and not s["charged"]:
         require(s["remaining"] > 0, "correction limit reached")
         s["remaining"] -= 1
         s["charged"] = True
     t["status"] = "running"
     event(s, "claimed", phase=phase, task=t["id"], paths=t["paths"])
+    return dispatch
 
 
 def pin(s, path):
@@ -340,13 +368,14 @@ def execute(spec, action, d):
         if len(choices) != 1:
             return {"select_run": choices}
         run_id = choices[0]
+    dispatch = {}
     with transaction(feature, run_id, create=creating) as s:
         if creating:
             start(s, spec, d)
         else:
             require(s["spec"] == spec, "wrong agreement")
             if action == "status":
-                return view(s, run_id)
+                return dict(view(s, run_id), selections=s.get("selections", []))
             if action == "resume" and s["owner"] and "takeover" not in d:
                 return {"run": run_id, "active": True, "phase": s["phase"]}
             if action != "resume":
@@ -361,7 +390,14 @@ def execute(spec, action, d):
                 split(s, d["parts"])
             elif action == "claim":
                 check_inputs(s)
-                claim(s, d)
+                dispatch = claim(s, d)
+            elif action == "observe":
+                item = task(s, d, "running")
+                latest = next((r for r in reversed(s.get("selections", []))
+                               if r["task"] == item["id"]), None)
+                require(latest and latest["worker"] == d["worker"], "wrong worker")
+                observe(latest, d)
+                dispatch["mismatch"] = latest["mismatch"]
             elif action == "finish":
                 if d.get("outcome") in ("clear", "ready", "pass", "opened"):
                     check_inputs(s)
@@ -373,13 +409,16 @@ def execute(spec, action, d):
                 stop(s, "blocked")
             else:
                 raise ValueError("unknown action")
-        result = view(s, run_id)
+        result = dict(view(s, run_id), **dispatch)
         if s["owner"]:
             result["owner"] = s["owner"]
         return result
 
 
 def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "prepare":
+        print(json.dumps(prepare(json.loads(sys.argv[2]))))
+        return
     if len(sys.argv) not in (3, 4):
         raise ValueError("usage: run.py SPEC ACTION [JSON]")
     data = json.loads(sys.argv[3]) if len(sys.argv) == 4 else {}

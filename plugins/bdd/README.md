@@ -35,6 +35,12 @@ A proven material defect goes back for correction. If missing evidence could cha
 - **Delivered** means a publication worker confirmed a matching pull request and returned its URL. To opt in, authorize the commit, push and PR for a specific repository, branch and base. The worker rechecks permission before each write and checks outgoing history before pushing. No force-push, merge or deployment.
 - **Hold** lists unresolved decisions and blockers together after independent work finishes. When all workers are busy, tasks wait in the queue. If delegation is unavailable, the coordinator saves pending work and holds. It never takes over a worker’s task. An access denial stops affected work immediately.
 
+### Worker settings
+
+To authorize per-worker settings where the host requires it, add “Choose the model and reasoning effort for each subagent using the run policy.” The [run policy](skills/run/SKILL.md) favors Luna for bounded tasks and stronger reasoning immediately for consequential uncertainty. It applies from the first investigation through pending work on resume.
+
+The coordinator reports suitable substitutions or use of host defaults. Say “require” for an exact model or effort that must block the assignment if unavailable. Local checkpoints distinguish requests from confirmed settings. Missing telemetry stays unconfirmed. The starting preferences carry no measured savings claim.
+
 ### Resume a run
 
 Keep `bdd/features/<slug>/runs/<run-id>/` local and out of commits. The checkpoint tracks pending tasks, evidence and remaining corrections. Work pauses when the session ends. Resume explicitly in the same checkout.
@@ -158,7 +164,7 @@ codex plugin list --marketplace erics-codex-plugins --available --json
 codex plugin add bdd@erics-codex-plugins
 ```
 
-For an upgrade, run `codex plugin remove bdd@erics-codex-plugins` before the add command. Check for version `0.3.0` with `codex plugin list --marketplace erics-codex-plugins --json` and start a fresh session in your app. See the [acceptance exercises](tests/scenarios.md) for offline checks and separate routing trials.
+For an upgrade, run `codex plugin remove bdd@erics-codex-plugins` before the add command. Check for version `0.4.0` with `codex plugin list --marketplace erics-codex-plugins --json` and start a fresh session in your app. See the [acceptance exercises](tests/scenarios.md) for offline checks and separate routing trials.
 
 ## Migrating from 0.1.0
 

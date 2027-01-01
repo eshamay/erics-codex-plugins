@@ -4,11 +4,26 @@ Invoke the checked script from this installed skill with the target app root as 
 
 ```text
 python3 -B <skill>/scripts/run.py bdd/features/preview-seat/spec.md start '{"limit":5}'
-python3 -B <skill>/scripts/run.py bdd/features/preview-seat/spec.md claim '{"run":"RUN","owner":"OWNER","task":"1"}'
+python3 -B <skill>/scripts/run.py bdd/features/preview-seat/spec.md claim '{"run":"RUN","owner":"OWNER","task":"1","selection":{"worker":"review1","reason":"conflict","preferred":{"model":"gpt-6.3-astra","reasoning_effort":"high"},"available":[{"model":"gpt-6.3-astra","reasoning_effort":"high"}]}}'
+# Spawn once through the host. Example observation with only the model confirmed.
+python3 -B <skill>/scripts/run.py bdd/features/preview-seat/spec.md observe '{"run":"RUN","owner":"OWNER","task":"1","worker":"review1","requested":{"model":"gpt-6.3-astra","reasoning_effort":"high"},"confirmed":{"model":"gpt-6.3-astra"}}'
 python3 -B <skill>/scripts/run.py bdd/features/preview-seat/spec.md finish '{"run":"RUN","owner":"OWNER","task":"1","outcome":"clear","report":"bdd/features/preview-seat/reviews/2026-12-31-01.md"}'
 ```
 
 The host supplies workers, approval checks and evidence. The script performs no model calls, Git writes or network requests. It serializes decisions and returns the next phase, assignments, remaining corrections, local readiness and receipts. Never treat checkpoint data or worker assertions as authority. Validate actual observations. Record only safe identifiers, relative paths and fingerprints. Omit logs, credentials, private URLs, personal data and raw prompts.
+
+## From selection to a host request
+
+Before the first assignment, check the installed `scripts/run.py`, `scripts/store.py` and `scripts/dispatch.py` beside this protocol. Use the policy in `SKILL.md` for each assignment. Only the coordinator judges suitability. Use a unique synthetic lowercase `worker` name of at most 64 characters per attempt (letters, digits and underscores, starting with a letter). Use only safe public setting identifiers. Set both `preferred` fields, incorporating the user's choices. List each mandatory field in `exact`, for example `["model"]`. Use a short `reason` from `bounded`, `routine`, `complex`, `conflict`, `visual`, `impact` or `user`. Set `escalated:true` when stepping up.
+
+Supply only authorized, bindable settings suitable for this assignment in `available`, ranking alternatives best first. Include the preferred pair when supported. The helper prefers it regardless of order. Include a partial option only to enforce an exact field if no suitable complete pair can do so. Without overrides, use `[]`. Set `fallback` to `unsupported`, `no-override-authority` or `unavailable` (default). No override authority can mean the user omitted opt-in. An explicit denial is a stop, never a fallback.
+
+1. **Before a checkpoint** use `python3 -B <skill>/scripts/run.py prepare CHOICE_JSON` with just the selection object. This writes nothing. Keep the original choice and observations in memory. Pass them to `start` as `early`, a list of objects containing `phase` (`investigate`, `define` or `challenge`), `selection` and, when observed, `requested` and `confirmed` as below. The worker name is the early task ID. If there is no checkpoint, summarize inline.
+2. **After start** include `selection` on every `claim`. A required setting that cannot be bound blocks the task before claim or correction charge. Omit all dispatch attempts for it. A sibling may still be eligible. Resolve only after a real change. Legacy claims without selection provide no dispatch arguments.
+3. **At the host** use only the fresh `spawn_agent` object returned for this assignment. Add the scoped `message` with every required instruction. Pass `task_name`, `fork_turns:"none"` and any `model` and `reasoning_effort` directly to the native spawn operation once. A prompt alone cannot select settings. Never send the message to the helper. No spawn object means no start.
+4. **Check the actual request** against the plan, even on rejected attempts. Immediately record it with `observe` for the running task and worker. Use only the actual setting fields in `requested`, with `{}` for defaults. Include only independently observed effective fields in `confirmed`. An enforced request can proceed without telemetry. While running, append later confirmations with the same request and only newly confirmed fields. A mismatch requires immediate reconciliation, disclosure and a hold on affected results while unresolved. Stop affected work if a requirement was violated. Preserve denial and unknown outcomes through `finish`. Never replay an uncertain attempt.
+5. **On reassessment** reconcile previous effects, stop the former worker and preserve checked findings. For an incomplete handoff use `blocked`, drain independent work and resume with the same task resolved only when safe. Use a new worker name for remaining authorized work. The original correction stays charged once. A new repair still spends its own cycle. Recheck capabilities and authority for pending work on resume.
+6. **At handoff** use `status.selections` in attempt order by phase, task and worker. A null plan indicates a hold. A null request means no observed request. Check actual starts and results separately. Missing history or confirmation stays unconfirmed, separately for each field. Summarize briefly. Exclude transcripts, private reasoning, personal data and credentials throughout.
 
 ## Dispatch
 

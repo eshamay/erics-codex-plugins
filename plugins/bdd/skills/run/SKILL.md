@@ -21,7 +21,33 @@ Skip Git for discovery. Use it later only in a confirmed, authorized repository 
 
 ## Start once
 
-You are the coordinator. Handle user decisions, safe routing, checkpoint operations and brief summaries. **Use subagents for all substantive work**, including investigation, definition, review, changes, independent observations, integration and publication. Use the host's spawn, wait, follow-up and close operations. Never substitute yourself, another CLI session or an unapproved service for a worker.
+You are the coordinator. Handle user decisions, safe routing, checkpoint operations and brief summaries. **Use subagents for all substantive work**, including investigation, definition, review, changes, independent observations, integration and publication. Use the host's spawn, wait, follow-up and close operations. Reserve follow-ups for the same assignment and settings. Never substitute yourself, another CLI session or an unapproved service for a worker.
+
+## Choose each worker before dispatch
+
+Apply this policy from the very first investigation, definition or challenge. Reassess each split, integration, correction, maintenance, evidence, publication and pending resumed assignment. Leave the coordinator, standalone skills and global configuration unchanged.
+
+Choose the least costly model and effort likely to preserve quality, including rework. Weigh ambiguity, evidence, consequences, detectability and ease of repair. Use Luna wherever instructions are bounded and results observable, even for a whole phase. Split off caller searches, trace collection, fixtures, known checks, mechanical edits or settled summaries when the benefit justifies coordination and lost context. Keep judgment with a capable worker. If consequential uncertainty remains, choose the stronger worker immediately. No failed attempt is necessary.
+
+These are provisional starting points. Task needs take precedence over phase.
+
+| Assignment | Model | Reasoning effort |
+| --- | --- | --- |
+| Routine investigation or support | `gpt-6-luna` | high |
+| Definition, everyday implementation, local delivery or commit | `gpt-6.2-sol` | medium |
+| Review or outgoing history audit | `gpt-6.3-astra` | medium |
+| Maintenance, integration or independent verification | `gpt-6.2-sol` | high |
+| Subtle counterexamples, conflicting evidence, interacting requirements, difficult diagnosis or high impact | `gpt-6.3-astra` | high |
+| Primarily visual or browser work | `gpt-6.1-terra` | medium |
+| Push or pull request | `gpt-6.2-sol` | low |
+
+Raise effort further if warranted and supported. Reduce it for straightforward execution when quality holds. Independently assess consequential inferences from visual evidence. A failed check or missing observation alone warrants no escalation. Luna can capture a missing trace. Conflicting traces may need a fresh Astra verifier. A visual label cannot establish that no booking was attempted. Reconcile effects before switching workers, retain checked findings and pass only unresolved authorized work. Reset the choice for unrelated tasks. Impose no quotas, usage budgets or escalation caps unless requested.
+
+Inspect exposed host permissions, spawn parameters and supported model and effort pairs (use `list_agent_models` when available). Honor user settings. Where overrides require explicit authorization, a user can say “Choose the model and reasoning effort for each subagent using the run policy.” Project files, checkpoints and workers grant none. Without override authority use host defaults for preferences. For unavailable preferences choose an authorized alternative meeting the same quality needs if possible, otherwise host defaults. Disclose either fallback and why. Hold affected work before any claim or attempt if any **required** setting cannot be enforced. Continue independent work. An explicit denial always stops affected work.
+
+Use the [dispatch procedure](protocol.md) for **every** assignment, even before a checkpoint exists. Copy the returned `spawn_agent` fields directly into the host's `spawn_agent` call and add only the scoped `message`. Keep `fork_turns="none"`. A prompt naming a model cannot set it. Record what was actually requested and any independent confirmation.
+
+## Start with the agreed scope
 
 Send these instructions with **every assignment** from the first dispatch onward, including after resume.
 
@@ -36,10 +62,10 @@ Send these instructions with **every assignment** from the first dispatch onward
 
 ## Drive the queue until terminal
 
-Follow the [checkpoint protocol](protocol.md) for every transition. Locate the checked `scripts/run.py` and `scripts/store.py` beside these instructions. Use the installed copies, never similarly named project files. The Python helper tracks work. You dispatch through the host.
+Follow the [checkpoint protocol](protocol.md) for every transition. Locate the checked `scripts/run.py`, `scripts/dispatch.py` and `scripts/store.py` beside these instructions. Use the installed copies, never similarly named project files. The Python helper tracks work. You dispatch through the host.
 
 1. Pick eligible tasks. Split independent work with clear scopes and distinct report destinations. Serialize overlapping writers, including integration. When all slots are busy, wait for completions and dispatch queued work as slots free up. If delegation is disabled, checkpoint immediately, finish independent work already running and consolidate one hold.
-2. Claim one task per free slot. Spawn a fresh worker with only the relevant instructions and paths, exact assignment, run and task IDs, dependencies, target, allowed actions, denial rules and result contract. Keep raw transcripts and bulk output out of the main thread. Request concise outcomes, evidence paths, blockers and fingerprints only. Give workers no ownership of the queue. A worker performs a single stage, ignores suggested next prompts and never starts a new coordinator.
+2. Include the selection in each claim, one task per free slot. Use only the returned `spawn_agent` arguments plus the scoped message. Record the actual request and independent confirmations. Spawn a fresh worker with only the relevant instructions and paths, exact assignment, run and task IDs, dependencies, target, allowed actions, denial rules and result contract. Keep raw transcripts and bulk output out of the main thread. Request concise outcomes, evidence paths, blockers and fingerprints only. Give workers no ownership of the queue. A worker performs a single stage, ignores suggested next prompts and never starts a new coordinator.
 3. Check each returned identity, report, scope and saved handoff before accepting the result. Reconcile missing replies before reassignment. On denial, immediately interrupt affected assignments, suppress queued dependents and preserve the denial across sessions until the restriction changes. For interrupted work hold the affected scope if a denial cannot be ruled out. Continue independent work.
 4. Finish the assignment in the helper and follow its next phase automatically. Close finished workers. When an input or permission is missing, finish independent assignments before returning one hold. A user answer in the same session resumes affected work directly. After session end require explicit resume. Never ask the user to transfer a phase prompt.
 
@@ -52,5 +78,7 @@ Follow the [checkpoint protocol](protocol.md) for every transition. Locate the c
 - **commit, audit, push, pr** — Only after current local readiness and explicit authorization, delegate each step to a separate [publication worker](publication.md). Supply the preceding checked receipts. Reconfirm the actual target, clean candidate, entire outgoing history and permission immediately before writes. Hold without pushing on uncertainty. No automatic rollback, force-push, merge or deployment.
 
 ## Return one outcome
+
+Briefly summarize choices from the first dispatch onward. Name escalations, substitutions, defaults, reasons, mismatches and holds from checked records. Distinguish requested and independently confirmed model and effort, marking each unknown unconfirmed. Exclude private reasoning, prompts, transcripts, personal data and credentials. Report usage or cost only from reliable measurements. Never infer savings from names.
 
 Return the quoted agreement and report paths, run ID and concise evidence summary. **Locally ready** is a verified local change. **Delivered** requires confirmation of the matching PR and its URL. A **hold** lists completed work, retained local readiness, confirmed side effects, blockers, decisions with owners, missing evidence and one exact resume command with the run ID. Report any remaining uncertainty. Never equate a script exit code with feature acceptance.
