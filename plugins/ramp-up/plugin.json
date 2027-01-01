@@ -1,6 +1,0 @@
-{
-  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
-  "name": "ramp-up",
-  "version": "0.4.1",
-  "description": "Write a research-backed narrative tutorial for experienced developers new to a topic, or build a separate follow-up challenge from a tutorial."
-}

@@ -17,10 +17,10 @@
       "category": "Productivity"
     },
     {
-      "name": "ramp-up",
+      "name": "learning",
       "source": {
         "source": "local",
-        "path": "./plugins/ramp-up"
+        "path": "./plugins/learning"
       },
       "policy": {
         "installation": "AVAILABLE",
