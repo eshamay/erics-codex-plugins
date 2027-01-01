@@ -23,6 +23,10 @@ Suppose active mode must print the entire workspace report while local mode prin
 
 If a first-line check could miss truncation, feed the observer a truncated response in isolation. Confirm it rejects the error and accepts the complete output. Withhold credit from an unreliable check. Never plant a defect in the candidate. An unrun control alone does not invalidate other reliable evidence.
 
+An exclusion check for a gallery might see only photo A when filmstrip item D is ineligible. In an authorized, isolated fixture, change only D’s eligibility and observe the same gallery output. Keep D, its filmstrip and the rest of the input fixed. If the upstream selector omits the filmstrip, both runs show only A. The exclusion check cannot establish that the downstream filter handles D.
+
+In a separate matched pair with the filmstrip reachable in both runs, eligible D appears alongside A and ineligible D disappears. Credit the exclusion under those conditions and retain the limitation of the original fixture. Reuse a matching independent observation of both outcomes if it already exists. If D still fails to appear when eligible, record other reliable evidence or an open gap with the smallest authorized check that could resolve it. Preserve the candidate and its checks.
+
 ## Stop at the observed boundary
 
 - Compare executable path, version and loaded content with the requested build. Check launchers, imports and cached copies. An absent executable blocks launch. For an unset folder, wait for the specified readiness signal with a deadline. Neither proves a rendering failure.
@@ -35,6 +39,12 @@ Keep authority to run a check separate from the user's permission inside the app
 For a dispatch ban, require reliable sender observation throughout the action, including rejected requests. Service logs can miss requests lost in transit. Reuse a current clean trace from a working recorder. An optional second viewer can remain untried. A disconnected sole observer leaves the ban unverified even if the final count is correct. Seek the smallest authorized sender check or flag that gap. If recorder coverage is uncertain, a known rejection can expose a success-only filter.
 
 A committed booking may lose its reply. Reconcile the request ID, target, receipt and resulting state before considering another attempt. Without reliable evidence leave the outcome unknown. Retry only within contract, authority and a fixed limit. A rejection followed by “booked” fails even if no seat changed.
+
+## Match request assertions to the contract
+
+A gallery needs one full-size download each for missing photos A and B, in either order. Compare the counts of outbound attempts by (photo identity, rendition) with the expected counts: one `(A, full)` and one `(B, full)`. B then A passes. A second attempt for A or a thumbnail for A changes the counts and fails. When A is already complete, expect only one `(B, full)` and fail any request for A.
+
+Check required prerequisites separately. If each download needs listing metadata, confirm that the metadata was available before each attempt. Verify the final photos independently, including the existing complete copy when applicable. If the contract requires A before B, compare the ordered sequence too. B then A fails that check.
 
 ## Variable model behavior
 

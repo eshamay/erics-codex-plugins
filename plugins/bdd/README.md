@@ -164,7 +164,7 @@ codex plugin list --marketplace erics-codex-plugins --available --json
 codex plugin add bdd@erics-codex-plugins
 ```
 
-For an upgrade, run `codex plugin remove bdd@erics-codex-plugins` before the add command. Check for version `0.4.0` with `codex plugin list --marketplace erics-codex-plugins --json` and start a fresh session in your app. See the [acceptance exercises](tests/scenarios.md) for offline checks and separate routing trials.
+For an upgrade, run `codex plugin remove bdd@erics-codex-plugins` before the add command. Check for version `0.5.0` with `codex plugin list --marketplace erics-codex-plugins --json` and start a fresh session in your app. See the [acceptance exercises](tests/scenarios.md) for offline checks and separate routing trials.
 
 ## Migrating from 0.1.0
 

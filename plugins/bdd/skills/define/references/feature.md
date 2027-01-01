@@ -6,6 +6,8 @@
 
 Suppose the reader chooses selected-branch filtering and wants to keep All branches. An offline branch could look empty, so ask whether outages are in scope if the answer matters. In this synthetic example the reader defers outages. Record the decision and its limits without the dialogue.
 
+When a feature reuses an existing output, distinguish a known complete managed copy, a corrupt managed copy, a valid user edit and an unmanaged destination. “Reuse and skip existing” does not authorize replacing an existing file. A shorter file alone does not show corruption or ownership. Unless a settled rule supports replacement, preserve ambiguous data and surface a conflict; keep independent work moving. Show how an explicitly authorized repair applies only to its stated target and scope. Do not prescribe a storage format or ask about outputs that do not exist yet.
+
 ## Example agreement
 
 ### Find a copy at my branch — draft

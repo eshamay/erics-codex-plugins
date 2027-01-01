@@ -24,45 +24,95 @@ def _parts(path):
     return parts
 
 
-def _entry(parent, name, directory=False, write=False):
+CODES = {"missing", "wrong-type", "multiple-links", "inaccessible",
+         "changed-identity", "checker-error", "indeterminate"}
+
+
+class GuardError(ValueError):
+    """First observation only. The caller supplies a public-safe relative input."""
+    def __init__(self, code, role, scope, path):
+        self.code = code
+        self.guard = dict(code=code, role=role, scope=scope, input=path)
+        super().__init__(code)
+
+
+class _Predicate(ValueError):
+    pass
+
+
+@contextmanager
+def _diagnose(source, role, scope):
+    try:
+        yield
+    except GuardError:
+        raise
+    except Exception as exc:
+        if source is None:
+            raise
+        if isinstance(exc, _Predicate):
+            code = str(exc)
+        elif isinstance(exc, FileNotFoundError):
+            code = "missing"
+        elif isinstance(exc, NotADirectoryError):
+            code = "wrong-type"
+        elif isinstance(exc, PermissionError):
+            code = "inaccessible"
+        elif isinstance(exc, (AssertionError, OSError)):
+            code = "indeterminate"
+        else:
+            code = "checker-error"
+        raise GuardError(code, role, scope, source) from None
+
+
+def _entry(parent, name, directory=False, write=False, *, source=None, scope=None):
     """Check an immediate child without ever following its target."""
-    matches = [p for p in os.listdir(parent) if p.casefold() == name.casefold()]
+    with _diagnose(source, "parent", str(Path(scope).parent) if scope else "."):
+        matches = [p for p in os.listdir(parent) if p.casefold() == name.casefold()]
     if matches and matches != [name]:
-        raise ValueError(f"case collision at {name}")
+        raise _Predicate("indeterminate")
     try:
         info = os.lstat(name, dir_fd=parent)
     except FileNotFoundError:
         return None
     if not matches:
-        raise ValueError(f"path alias at {name}")
+        raise _Predicate("indeterminate")
     mode = info.st_mode
-    if directory:
-        if not stat.S_ISDIR(mode):
-            raise ValueError(f"expected directory at {name}")
-    elif not stat.S_ISREG(mode) or info.st_nlink != 1:
-        raise ValueError(f"expected regular single-link file at {name}")
+    if not (stat.S_ISDIR(mode) if directory else stat.S_ISREG(mode)):
+        raise _Predicate("wrong-type")
+    if not directory and info.st_nlink != 1:
+        raise _Predicate("multiple-links" if info.st_nlink > 1 else "indeterminate")
     access = os.R_OK | (os.X_OK if directory else 0) | (os.W_OK if write else 0)
-    if not mode & 0o444 or (write and not mode & 0o222) or not os.access(name, access, dir_fd=parent):
+    if not mode & 0o444 or (write and not mode & 0o222) or not os.access(
+            name, access, dir_fd=parent, follow_symlinks=False):
         raise PermissionError(name)
     return info
 
 
 @contextmanager
-def _directory(parts, *, parent=None, create=False):
-    fd = os.open(".", os.O_RDONLY | os.O_DIRECTORY) if parent is None else os.dup(parent)
+def _directory(parts, *, parent=None, create=False, source=None):
+    with _diagnose(source, "parent", "."):
+        fd = os.open(".", os.O_RDONLY | os.O_DIRECTORY) if parent is None else os.dup(parent)
     try:
         for index, name in enumerate(parts):
-            info = _entry(fd, name, directory=True)
-            if create and index == len(parts) - 1 and info is not None:
-                raise FileExistsError(name)
-            if info is None:
-                if not create:
-                    raise FileNotFoundError(name)
-                if not os.fstat(fd).st_mode & 0o222 or not os.access(".", os.W_OK, dir_fd=fd):
-                    raise PermissionError(name)
-                os.mkdir(name, 0o700, dir_fd=fd)
-                os.fsync(fd)
-            child = os.open(name, os.O_DIRECTORY | os.O_NOFOLLOW | os.O_RDONLY, dir_fd=fd)
+            scope = "/".join(parts[:index + 1])
+            with _diagnose(source, "parent", scope):
+                info = _entry(fd, name, directory=True, source=source, scope=scope)
+                if create and index == len(parts) - 1 and info is not None:
+                    raise FileExistsError(name)
+                if info is None:
+                    if not create:
+                        raise FileNotFoundError(name)
+                    if not os.fstat(fd).st_mode & 0o222 or not os.access(".", os.W_OK, dir_fd=fd):
+                        raise PermissionError(name)
+                    os.mkdir(name, 0o700, dir_fd=fd)
+                    os.fsync(fd)
+                child = os.open(name, os.O_DIRECTORY | os.O_NOFOLLOW | os.O_RDONLY, dir_fd=fd)
+                try:
+                    if info is not None and not os.path.samestat(info, os.fstat(child)):
+                        raise _Predicate("changed-identity")
+                except BaseException:
+                    os.close(child)
+                    raise
             os.close(fd)
             fd = child
         yield fd
@@ -71,30 +121,49 @@ def _directory(parts, *, parent=None, create=False):
 
 
 @contextmanager
-def _file(parent, name):
-    info = _entry(parent, name)
+def _file(parent, name, *, source=None):
+    info = _entry(parent, name, source=source, scope=source)
     if info is None:
         raise FileNotFoundError(name)
     fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent)
-    with os.fdopen(fd, "rb") as handle:
+    try:
         current = os.fstat(fd)
-        if not os.path.samestat(info, current) or current.st_nlink != 1:
-            raise ValueError(f"file changed while opening {name}")
+        if not os.path.samestat(info, current):
+            raise _Predicate("changed-identity")
+        if current.st_nlink != 1:
+            raise _Predicate("multiple-links" if current.st_nlink > 1 else "indeterminate")
+        handle = os.fdopen(fd, "rb")
+    except BaseException:
+        os.close(fd)
+        raise
+    with handle:
         yield handle
 
 
-def fingerprint(path):
+@contextmanager
+def _input(path):
     *folders, name = _parts(path)
+    source = os.fspath(path)
+    with _directory(folders, source=source) as parent, _diagnose(source, "leaf", source):
+        with _file(parent, name, source=source) as handle:
+            yield handle
+
+
+def read_input(path):
+    with _input(path) as handle:
+        return handle.read()
+
+
+def fingerprint(path):
     digest = sha256()
-    with _directory(folders) as parent, _file(parent, name) as handle:
+    with _input(path) as handle:
         for chunk in iter(lambda: handle.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
 
 
 def check_path(path):
-    *folders, name = _parts(path)
-    with _directory(folders) as parent, _file(parent, name):
+    with _input(path):
         return Path(path)
 
 
@@ -108,6 +177,27 @@ def _locked(feature):
     with _directory(parts) as folder:
         fcntl.flock(folder, fcntl.LOCK_EX)
         yield folder
+
+
+def _checkpoints(folder, exclude):
+    """Read authoritative siblings using the caller's feature lock."""
+    name = None
+    try:
+        if _entry(folder, "runs", directory=True) is None:
+            return
+        with _directory(["runs"], parent=folder) as root:
+            for entry in sorted(os.listdir(root)):
+                if entry == exclude:
+                    continue
+                name = None
+                name = _slug(entry)
+                with _directory([name], parent=root) as run, _file(run, "state.json") as src:
+                    state = json.load(src)
+                yield name, state, None
+    except PermissionError:
+        yield name, None, "inaccessible"
+    except (OSError, ValueError, RecursionError):
+        yield name, None, "unsafe or incomplete checkpoint"
 
 
 def runs(feature):
@@ -144,10 +234,12 @@ def _replace(folder, name, content):
 
 
 @contextmanager
-def transaction(feature, run_id, create=False):
+def transaction(feature, run_id, create=False, *, admit=None):
     """Commit successful mutations under one lock. Never trust the projections."""
     _slug(run_id)
     with _locked(feature) as folder:
+        if admit:
+            admit(_checkpoints(folder, None if create else run_id))
         location = ["runs", run_id]
         if create:
             if _entry(folder, "runs", directory=True):

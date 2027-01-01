@@ -49,6 +49,13 @@ def prepare(choice):
             "spawn_agent": dict(task_name=worker, fork_turns="none", **planned)}
 
 
+def matches(record):
+    requested = record["requested"]
+    return requested is not None and requested == record["planned"] and all(
+        key not in requested or requested[key] == value
+        for key, value in record["confirmed"].items())
+
+
 def observe(record, receipt):
     """Preserve the actual request separately from plans and independent confirmations."""
     if record["planned"] is None:
@@ -59,6 +66,5 @@ def observe(record, receipt):
         if requested != record["requested"] or confirmed.keys() & record["confirmed"].keys():
             raise ValueError("cannot replace an observation")
         confirmed.update(record["confirmed"])
-    mismatch = requested != record["planned"] or any(
-        key in requested and requested[key] != value for key, value in confirmed.items())
-    record.update(requested=requested, confirmed=confirmed, mismatch=mismatch)
+    record.update(requested=requested, confirmed=confirmed)
+    record["mismatch"] = not matches(record)

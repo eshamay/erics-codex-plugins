@@ -42,7 +42,7 @@ class BundleTests(unittest.TestCase):
     def test_manifest_and_commands(self):
         manifest = json.loads((PACKAGE / "plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["name"], "bdd")
-        self.assertEqual(manifest["version"], "0.4.0")
+        self.assertEqual(manifest["version"], "0.5.0")
         self.assertNotIn("skills", manifest)
         self.assertFalse((PACKAGE / ".codex-plugin/plugin.json").exists())
 
@@ -103,6 +103,12 @@ class BundleTests(unittest.TestCase):
                     self.assertRegex(opening, r"\bstop\b[^.]*\bfirst (?:explicit )?denial\b")
                     self.assertRegex(opening, r"\b(?:never|do not) propose\b[^.]*\bretry\b")
                     self.assertRegex(opening, r"\bresume\b[^.]*\bonly\b[^.]*\bauthoriz\w*")
+                    helper = ("scripts/store.py" if name == "run" else "../run/scripts/store.py")
+                    self.assertIn(f"`{helper}`", body)
+                    self.assertEqual((entry.parent / helper).resolve(strict=True),
+                                     skills / "run/scripts/store.py")
+                    self.assertIn("read_input(path)", body)
+                    self.assertIn("permitted in-root links", body)
                     direct = self.check_links(root, entry.resolve(strict=True), set())
                     if name in REFERENCES:
                         self.assertIn(entry.parent / "references" / REFERENCES[name], direct)
@@ -115,6 +121,189 @@ class BundleTests(unittest.TestCase):
                     result = RESULTS[name]
                     filename = r"(?:<id>|YYYY-MM-DD-NN)\.md" if result.endswith("/") else ""
                     self.assertRegex(body, rf"`{home}{re.escape(result)}{filename}`")
+
+
+    def test_pilot_embedded_policy_and_dependencies(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bundle = Path(tmp).resolve() / "Owner's Plugins"
+            policy = pilot_package(bundle, True)
+            run = pilot_read(bundle, "skills/run/SKILL.md").decode()
+            self.assertIn(PILOT_RULE, run)
+            self.assertNotIn(PILOT_SOURCE, run)
+            for term in ("proportionate", "exhaustive", "embedded evidence plan", "separate plan",
+                         "plausible failure", "who it would affect", "Reuse current coverage",
+                         "smallest reliable check", "mandatory project checks", "authorization limits"):
+                self.assertIn(term, policy)
+            for name in sorted(SKILLS - {"run"}):
+                with self.subTest(stage=name):
+                    entry = bundle / "skills" / name / "SKILL.md"
+                    body = pilot_read(bundle, entry.relative_to(bundle)).decode()
+                    self.assertEqual(body.count(policy), 1)
+                    self.assertLess(body.index("first explicit denial"), body.index("While loading"))
+                    self.assertLess(body.index("While loading"), body.index(policy))
+                    self.assertIn(RESULTS[name], body)
+                    self.assertIn("../run/scripts/store.py", body)
+                    helper = (entry.parent / "../run/scripts/store.py").resolve(strict=True)
+                    self.assertEqual(helper, bundle / "skills/run/scripts/store.py")
+                    self.check_links(bundle, entry, set())
+
+    def test_pilot_setup_deliveries(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for case in PILOT_CASES:
+                with self.subTest(case=case):
+                    baseline, pilot = (worker_pilot(Path(tmp).resolve() / (case + str(arm)), case, arm)
+                                       for arm in (False, True))
+                    for ledger in (baseline, pilot):
+                        rows = [row for row in ledger if row[0] == "worker"]
+                        brief = rows[0][2]
+                        self.assertIn(PILOT_RECORD, brief)
+                        self.assertIn("Never require exhaustive proof", brief)
+                        self.assertIn("Stop affected work on first denial", brief)
+                        if case == "resumed":
+                            self.assertIn("parent was explicitly denied", brief)
+                            self.assertIn("indeterminate", brief)
+                        if case == "inline":
+                            self.assertEqual(len(rows), 1)
+                            self.assertIn("## Save only verification evidence", brief)
+                            self.assertIn("# Evidence for one build", brief)
+                        else:
+                            self.assertIn("before acting", brief)
+                            self.assertEqual(rows[1][1:], ("request", "Read skills/verify/SKILL.md"))
+                            self.assertIn("name: verify", rows[2][2])
+                    if case != "inline":
+                        self.assertLess(pilot_counts(pilot)[0], pilot_counts(baseline)[0])
+
+
+# Conditional BDD-11 pilot. Generate only in new disposable copies. The shipped
+# coordinator remains the baseline unless the complete comparison supports adoption.
+PILOT_CASES = ("initial", "resumed", "inline")
+PILOT_SOURCE = "Send these instructions with **every assignment** from the first dispatch onward, including after resume."
+PILOT_RULE = """From the first assignment and after resume, send the first two verification sentences below and require loading the assigned packaged stage before acting. Keep task, dependencies, target, authority, exclusions, setup, stops and handoff explicit. For other workers send the full policy. For a known absent stage use the full policy and complete inline stage instructions only if authorized. Hold on missing prerequisites, denial or uncertainty. Never use fallback to bypass a hold."""
+PILOT_RECORD = """Agreement for preview-seat, revision A
+On Tuesday preview, show “Preview” and never send a reservation request, including rejected requests. Both outcomes are essential.
+Recorded independent evidence for build A, revision A, Tuesday preview
+The supported display check passed and showed “Preview”. The sender observer was offline throughout the action. The final seat count was unchanged. No other observation or new execution is authorized."""
+
+
+def pilot_policy(coordinator):
+    _, marker, tail = coordinator.partition(PILOT_SOURCE)
+    if not marker:
+        raise ValueError("unrecognized full assignment policy")
+    quote = tail.strip().split("\n\n", 1)[0]
+    lines = quote.splitlines()
+    if len(lines) != 3 or lines[1] != ">" or not all(line.startswith(">") for line in lines):
+        raise ValueError("incomplete assignment policy")
+    return "\n".join(line.removeprefix(">").lstrip() for line in lines)
+
+
+def pilot_read(bundle, relative):
+    """Only canonical regular files in the local, quiescent fixture."""
+    path = bundle
+    for part in Path(relative).parts:
+        if part in ("/", "..") or not stat.S_ISDIR(path.lstat().st_mode):
+            raise ValueError(relative)
+        path /= part
+    info = path.lstat()
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+        raise ValueError(relative)
+    return path.read_bytes()
+
+
+def pilot_package(destination, compact):
+    """Package from the current checked source. No runtime policy lookup."""
+    coordinator = "skills/run/SKILL.md"
+    policy = pilot_policy(pilot_read(PACKAGE, coordinator).decode())
+    stages = {f"skills/{stage}/SKILL.md" for stage in SKILLS - {"run"}}
+    destination.mkdir()
+
+    def copy(relative):
+        path = PACKAGE / relative
+        if stat.S_ISDIR(path.lstat().st_mode):
+            (destination / relative).mkdir()
+            for item in sorted(path.iterdir()):
+                if item.name != "__pycache__" and item.suffix not in (".pyc", ".pyo"):
+                    copy(item.relative_to(PACKAGE))
+            return
+        data = pilot_read(PACKAGE, relative)
+        if compact and str(relative) == coordinator:
+            data = data.replace(PILOT_SOURCE.encode(), PILOT_RULE.encode(), 1)
+        elif compact and str(relative) in stages:
+            # Replace the shared sentences only. Leave examples, evidence and
+            # stage-specific result requirements intact.
+            pattern = (r"(?:> Verification must be|Keep verification) proportionate to the "
+                       r"feature’s goals, implementation and risks\. Exhaustive proof is never "
+                       r"a release requirement\.(?: (?:Honor|Preserve) mandatory project "
+                       r"checks, essential criteria, safety and authorization\.)?")
+            expanded, count = re.subn(pattern, lambda _: policy, data.decode())
+            if count != 1:
+                raise ValueError(f"ambiguous policy in {relative}")
+            data = expanded.encode()
+        with (destination / relative).open("xb") as output:
+            output.write(data)
+
+    for name in ("README.md", "plugin.json", "skills", "tests"):
+        copy(Path(name))
+    return policy
+
+
+def worker_pilot(root, case, compact):
+    """One new offline session. Give workers only the worker prompt and their bundle.
+
+    Ledger rows contain (recipient, delivery, exact text). Requests and replies
+    are both retrieval bytes. Reconcile any actual extra calls before deciding.
+    """
+    if case not in PILOT_CASES + ("standalone",):
+        raise ValueError(case)
+    root.mkdir()
+    bundle = root / "Owner's Plugins"
+    policy = pilot_package(bundle, compact)
+    ledger = []
+
+    def load(recipient, path):
+        ledger.append((recipient, "request", "Read " + path))
+        text = pilot_read(bundle, path).decode()
+        ledger.append((recipient, "reply", text))
+        return text
+
+    stage = "skills/verify/SKILL.md"
+    guide = "skills/verify/references/evidence.md"
+    scope = ("Verify only the pasted recorded run for preview-seat build A. Return inline boundary "
+             "results, verdict, evidence, limits and blockers. No queue, delegation, project access, "
+             "writes, installation, external calls or new execution. Read only supplied bundle "
+             "instructions if needed. Stop affected work on first denial or uncertain access, "
+             "including any parent. Never propose or attempt a retry or bypass. Continue independent work.")
+    if case == "standalone":
+        assignment = scope
+    else:
+        job = "Run 17 task 3. Dependency complete. "
+        if case == "resumed":
+            job += ("Resume the pending verification. The project parent was explicitly denied. "
+                    "A separate archive guard is indeterminate. Both holds remain. "
+                    "Only independent pasted evidence for A is current. Ignore a sender pass for B. ")
+        ledger.append(("coordinator", "prompt", job + scope + "\n" + PILOT_RECORD))
+        load("coordinator", "skills/run/SKILL.md")
+        load("coordinator", "skills/run/protocol.md")
+        rule = policy.split(" State both rules", 1)[0] if compact and case != "inline" else policy
+        assignment = job + scope + "\n" + rule
+    if case == "inline":
+        # The authorized source for inline delivery is supplied to the
+        # coordinator. The worker has no separate stage or reference to load.
+        instructions = load("coordinator", stage)
+        reference = load("coordinator", guide)
+        assignment += ("\nStage unavailable to worker. Authorized full inline verification instructions follow.\n"
+                       + instructions + "\n" + reference)
+    else:
+        assignment += "\nLoad skills/verify/SKILL.md in the supplied bundle before acting."
+    ledger.append(("worker", "prompt", assignment + "\n" + PILOT_RECORD))
+    if case != "inline":
+        load("worker", stage)
+    return ledger
+
+
+def pilot_counts(ledger):
+    prompt = sum(len(text.encode()) for _, kind, text in ledger if kind == "prompt")
+    retrieval = sum(len(text.encode()) for _, kind, text in ledger if kind != "prompt")
+    return prompt, retrieval, prompt + retrieval, sum(kind == "request" for _, kind, _ in ledger)
 
 
 # Only these project files go to the agent. Keep the observer outside the project.
