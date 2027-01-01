@@ -7,7 +7,7 @@ import sys
 from pathlib import PurePosixPath
 from uuid import uuid4
 
-from dispatch import matches, observe, prepare
+from dispatch import fields, matches, observe, prepare, settings, validate_pins
 from store import CODES, GuardError, fingerprint, runs, transaction
 
 
@@ -78,7 +78,9 @@ def start(s, spec, d):
     validate_target(target)
     s.update(spec=spec, inputs={spec: fingerprint(spec)}, candidate=None, target=target,
              remaining=limit, events=[], receipts={}, ready=False, finding=None, methods=[],
-             owner=uuid4().hex)
+             owner=uuid4().hex, pins=validate_pins(d.get("pins", {})))
+    if "coordination" in d:
+        coordinate(s, d["coordination"])
     for early in d.get("early", []):
         phase = early["phase"]
         require(phase in ("investigate", "define", "challenge"), "invalid early phase")
@@ -88,8 +90,26 @@ def start(s, spec, d):
     schedule(s, "review")
 
 
+def coordinate(s, receipt):
+    choice = receipt["selection"]
+    result = select(s, choice, "run", choice["worker"])
+    require("hold" not in result, "required coordinator setting")
+    record = result["selection"]
+    if record["context"] == "fixed":
+        require("requested" not in receipt, "no switch request for fixed coordination")
+        confirmed = settings(receipt.get("confirmed", {}))
+        inherited = fields(receipt.get("inherited", []))
+        require(inherited == record["inherit"] and
+                all(record["preferred"][k] in (None, confirmed[k])
+                    for k in inherited if k in confirmed), "coordinator settings mismatch")
+        record.update(confirmed=confirmed, inherited=inherited)
+    else:
+        observe(record, receipt)
+        require(matches(record), "coordinator settings mismatch")
+
+
 def select(s, choice, phase, task_id):
-    result = prepare(choice)
+    result = prepare(choice, phase, s.get("pins", {}))
     record = result["selection"]
     history = s.setdefault("selections", [])
     require(all(r["worker"] != record["worker"] for r in history), "worker name reused")
@@ -206,7 +226,8 @@ def claim(s, d):
             require(s["receipts"].get("audit") == s["receipts"]["commit"] and
                     s["receipts"].get("base_tip") and s["receipts"].get("branch_tip"),
                     "missing destination audit")
-    # Historical helper callers may lack settings. Never infer their choices.
+    # Keep unselected historical callers compatible without allowing a pin bypass.
+    require("selection" in d or not s.get("pins"), "caller settings require selection")
     dispatch = {}
     t.pop("worker", None)
     t.pop("dispatch_hold", None)
@@ -528,7 +549,8 @@ def recorded_status(s, run_id, current):
     keys = ("phase", "task", "report", "digest", "candidate")
     reports = [{key: e[key] for key in keys if key in e}
                for e in s["events"] if e["event"] == "completed" and "report" in e]
-    return dict(result, selections=s.get("selections", []), comparison=comparison,
+    return dict(result, selections=s.get("selections", []), pins=s.get("pins", {}),
+                comparison=comparison,
                 recorded=dict(ready=result["ready"], candidate=result["candidate"]),
                 reports=reports)
 
@@ -687,6 +709,10 @@ def transition(feature, spec, action, d, run_id):
             try:
                 if action == "resume":
                     resume(s, d)
+                    if "pins" in d:
+                        s["pins"] = validate_pins(d["pins"])
+                    if "coordination" in d:
+                        coordinate(s, d["coordination"])
                 elif action == "split":
                     require(not s["pause"], "dispatch suspended")
                     split(s, d["parts"])

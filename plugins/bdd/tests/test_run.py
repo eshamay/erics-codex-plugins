@@ -14,6 +14,7 @@ import unittest
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "skills/run/scripts"
 sys.path.insert(0, str(SCRIPTS))
+from dispatch import prepare
 from run import execute
 
 HOME = Path("bdd/features/preview-seat")
@@ -100,6 +101,137 @@ class RunTests(unittest.TestCase):
         self.start(*args, **options)
         self.step("clear")
         self.step("built")
+
+    def test_direct_routing(self):
+        # A developer needs the actual first actor to honor both fields once.
+        # Run the packaged entry helper, then a synthetic stage in its selected worker.
+        def enter(**data):
+            command = [sys.executable, "-B", SCRIPTS / "run.py", "prepare", json.dumps(data)]
+            return json.loads(subprocess.check_output(command))
+
+        low = dict(SOL, reasoning_effort="low")
+        review = dict(ASTRA, reasoning_effort="medium")
+        high = dict(SOL, reasoning_effort="high")
+        cases = [("define", {}, SOL), ("review", {}, review), ("review", low, low),
+                 ("review", {"reasoning_effort": "low"}, dict(review, reasoning_effort="low")),
+                 ("review", {"model": SOL["model"]}, SOL), ("review", {}, review),
+                 ("implement", {}, SOL), ("verify", {}, high), ("deliver", {}, SOL),
+                 ("maintain", {}, high)]
+        catalog = [low, SOL, high, review, dict(review, reasoning_effort="low")]
+        host = RecordingHost(*catalog)
+        results = []
+        for index, (phase, pin, expect) in enumerate(cases):
+            with self.subTest(phase=phase, pin=pin):
+                worker = "stage_" + str(index)
+                entry = enter(phase=phase, worker=worker, pins={phase: pin}, available=catalog)
+                receipt = host.spawn_agent(message=phase, **entry["spawn_agent"])
+                self.assertEqual(receipt["requested"], expect)
+                self.assertEqual(host.attempts[-1], dict(task_name=worker, fork_turns="none",
+                                                         message=phase, **expect))
+                assigned = enter(phase=phase, worker=worker,
+                                 selected={"worker": worker, "phase": phase})
+                self.assertEqual(assigned, {"execute": phase})
+                results.append((host.starts[-1], assigned["execute"]))
+        self.assertEqual(results, [("stage_" + str(i), row[0]) for i, row in enumerate(cases)])
+        self.assertEqual(len(host.attempts), len(cases))
+        self.assertEqual(list(HOME.iterdir()), [Path(SPEC)])
+        self.assertEqual(Path(SPEC).read_bytes(), b"Preview sends no request.\n")
+
+    def test_fixed_and_selectable_contexts(self):
+        high = dict(SOL, reasoning_effort="high")
+        coordinator = dict(phase="run", worker="control", context="stage", available=[high])
+        self.assertEqual(prepare(coordinator)["stage"], high)
+        fixed = prepare(dict(coordinator, context="fixed", available=[]))
+        self.assertEqual(fixed["selection"]["fallback"], "fixed")
+        self.assertNotIn("spawn_agent", fixed)
+        fixed_choice = dict(coordinator, context="fixed", available=[], guaranteed=["model"])
+        pins = {"run": {"model": SOL["model"]}}
+        with self.assertRaisesRegex(ValueError, "coordinator settings mismatch"):
+            self.start(pins=pins, coordination=dict(selection=fixed_choice, inherited=["model"],
+                                                    confirmed=LUNA))
+        self.start(pins=pins, coordination=dict(selection=fixed_choice, inherited=["model"],
+                                                confirmed=SOL))
+        ordinary = dict(ASTRA, reasoning_effort="medium")
+        self.send("claim", task="1", selection=dict(worker="fresh", available=[high, ordinary]))
+        self.assertEqual(self.state["spawn_agent"], dict(task_name="fresh", fork_turns="none",
+                                                        **ordinary))
+        control, worker = execute(SPEC, "status", {})["selections"]
+        self.assertEqual((control["phase"], control["fallback"]), ("run", "fixed"))
+        self.assertIsNone(control["requested"])
+        self.assertEqual(control["confirmed"], SOL)
+        self.assertEqual(worker["recommended"], ordinary)
+        review = dict(worker="reader", phase="review", available=[])
+        self.assertEqual(prepare(dict(review, context="fixed"))["selection"]["fallback"], "fixed")
+        limited = prepare(dict(review, fallback="no-override-authority"))
+        self.assertEqual(limited["spawn_agent"], dict(task_name="reader", fork_turns="none"))
+        self.assertEqual(limited["selection"]["fallback"], "no-override-authority")
+        required = dict(review, pins={"review": SOL}, context="fixed")
+        self.assertEqual(prepare(required)["hold"], "required-setting")
+
+    def test_scoped_pins_survive_resume(self):
+        low = dict(SOL, reasoning_effort="low")
+        review = dict(ASTRA, reasoning_effort="medium")
+        host = RecordingHost(low, review, SOL)
+        self.start(pins={"review": low})
+        self.send("pause", reason="offline")
+        self.send("resume")
+        for task, outcome, expected in [("1", "clear", low), ("2", "built", SOL)]:
+            worker = "a" + task
+            self.send("claim", task=task, authorized=self.state["phase"],
+                      selection=dict(worker=worker, available=host.catalog))
+            receipt = host.spawn_agent(message="scope", **self.state["spawn_agent"])
+            self.assertEqual(receipt["requested"], expected)
+            self.send("observe", task=task, worker=worker, **receipt)
+            self.finish(outcome)
+        self.assertEqual(self.claims(), ["review", "implement"])
+        records = execute(SPEC, "status", {})["selections"]
+        self.assertEqual(records[0]["recommended"], review)
+        self.assertEqual(records[0]["pins"], {"review": low})
+        self.assertEqual(records[1]["pins"], {})
+
+    def test_original_caller_guarantee_on_resume(self):
+        # A different parent cannot stand in for an unknown original caller.
+        host = RecordingHost()
+        fields = ["model", "reasoning_effort"]
+        pins = {"all": dict.fromkeys(fields)}
+        self.start(pins=pins)
+        self.send("pause", reason="offline")
+        self.send("resume")
+        self.send("claim", task="1", selection=dict(worker="wrong_parent", available=[]))
+        if "spawn_agent" in self.state:
+            host.spawn_agent(message="review", **self.state["spawn_agent"])
+        self.assertEqual(host.attempts, [])
+        self.assertEqual(self.claims(), [])
+        self.assertEqual(self.state["hold"], "blocked")
+        self.send("resume", resolved={"1": "resolved"})
+        self.send("claim", task="1", selection=dict(worker="original", available=[],
+                                                     guaranteed=fields))
+        receipt = host.spawn_agent(message="review", **self.state["spawn_agent"])
+        self.send("observe", task="1", worker="original", inherited=fields, **receipt)
+        self.finish("clear")
+        self.assertEqual(host.starts, ["original"])
+        self.send("pause", reason="offline")
+        self.send("resume", pins={})
+        self.send("claim", task="2", authorized="implement",
+                  selection=dict(worker="edit", available=[SOL]))
+        self.assertEqual(self.state["spawn_agent"], dict(task_name="edit", fork_turns="none", **SOL))
+        held, kept, changed = execute(SPEC, "status", {})["selections"]
+        self.assertIsNone(held["planned"])
+        self.assertEqual(kept["pins"], pins)
+        self.assertEqual(kept["confirmed"], {})
+        self.assertNotIn("fallback", kept)
+        self.assertEqual(changed["pins"], {})
+
+    def test_guarantee_needs_its_own_observation(self):
+        for inherited, confirmed in [([], {}), (["model", "reasoning_effort"], LUNA)]:
+            with self.subTest(inherited=inherited), self.isolated_feature():
+                self.start(pins={"all": SOL})
+                self.send("claim", task="1", selection=dict(worker="reviewer", available=[],
+                                                           guaranteed=list(SOL)))
+                self.send("observe", task="1", worker="reviewer", requested={},
+                          inherited=inherited, confirmed=confirmed)
+                self.finish("clear")
+                self.assertEqual(self.state["queue"][0]["dispatch_hold"], "mismatch")
 
     def test_early_dispatch_and_resumed_fallback(self):
         host = RecordingHost(LUNA)

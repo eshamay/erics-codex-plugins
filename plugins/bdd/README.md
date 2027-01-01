@@ -35,11 +35,15 @@ A proven material defect goes back for correction. If missing evidence could cha
 - **Delivered** means a publication worker confirmed a matching pull request and returned its URL. To opt in, authorize the commit, push and PR for a specific repository, branch and base. The worker rechecks permission before each write and checks outgoing history before pushing. No force-push, merge or deployment.
 - **Hold** lists unresolved decisions and blockers together after independent work finishes. When all workers are busy, tasks wait in the queue. If delegation is unavailable, the coordinator saves pending work and holds. It never takes over a worker’s task. An access denial stops affected work immediately.
 
-### Worker settings
+### Model and reasoning effort
 
-To authorize per-worker settings where the host requires it, add “Choose the model and reasoning effort for each subagent using the run policy.” The [run policy](skills/run/SKILL.md) favors Luna for bounded tasks and stronger reasoning immediately for consequential uncertainty. It applies from the first investigation through pending work on resume.
+All seven skills automatically choose the [recommended settings](skills/run/scripts/dispatch.py) for the work, including natural requests, the first investigation and pending work on resume. The [run policy](skills/run/SKILL.md) favors Luna for bounded tasks and stronger reasoning immediately for consequential uncertainty. Coordination and each worker get separate choices.
 
-The coordinator reports suitable substitutions or use of host defaults. Say “require” for an exact model or effort that must block the assignment if unavailable. Local checkpoints distinguish requests from confirmed settings. Missing telemetry stays unconfirmed. The starting preferences carry no measured savings claim.
+- Add “keep my current model and reasoning effort” to bind both fields for one invocation. On a run this covers all assignments through resume, even after a change of caller.
+- Say “keep my effort for review only” to pin one field for one stage. Other choices follow the policy. An unrelated invocation starts fresh.
+- Name a preferred setting or say “require” for an exact one. If a requirement or requested inheritance cannot be enforced, affected work waits.
+
+The host controls delegation and selection separately. A fixed coordinator still selects eligible workers. A standalone stage can use one authorized worker or disclose an inline limitation. Each handoff distinguishes the actual request, substitutions or host defaults and independently confirmed settings. Missing telemetry stays unconfirmed. The starting preferences carry no measured savings claim.
 
 ### Resume a run
 
@@ -164,7 +168,7 @@ codex plugin list --marketplace erics-codex-plugins --available --json
 codex plugin add bdd@erics-codex-plugins
 ```
 
-For an upgrade, run `codex plugin remove bdd@erics-codex-plugins` before the add command. Check for version `0.5.0` with `codex plugin list --marketplace erics-codex-plugins --json` and start a fresh session in your app. See the [acceptance exercises](tests/scenarios.md) for offline checks and separate routing trials.
+For an upgrade, run `codex plugin remove bdd@erics-codex-plugins` before the add command. Check for version `0.6.0` with `codex plugin list --marketplace erics-codex-plugins --json` and start a fresh session in your app. See the [acceptance exercises](tests/scenarios.md) for offline checks and separate routing trials.
 
 ## Migrating from 0.1.0
 

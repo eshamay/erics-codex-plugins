@@ -42,7 +42,7 @@ class BundleTests(unittest.TestCase):
     def test_manifest_and_commands(self):
         manifest = json.loads((PACKAGE / "plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["name"], "bdd")
-        self.assertEqual(manifest["version"], "0.5.0")
+        self.assertEqual(manifest["version"], "0.6.0")
         self.assertNotIn("skills", manifest)
         self.assertFalse((PACKAGE / ".codex-plugin/plugin.json").exists())
 
@@ -103,6 +103,13 @@ class BundleTests(unittest.TestCase):
                     self.assertRegex(opening, r"\bstop\b[^.]*\bfirst (?:explicit )?denial\b")
                     self.assertRegex(opening, r"\b(?:never|do not) propose\b[^.]*\bretry\b")
                     self.assertRegex(opening, r"\bresume\b[^.]*\bonly\b[^.]*\bauthoriz\w*")
+                    routing = ("scripts/dispatch.py" if name == "run"
+                               else "../run/scripts/dispatch.py")
+                    self.assertLess(body.index("While loading"), body.index(routing))
+                    self.assertLess(body.index(routing), body.index("Identify the authorized app root"))
+                    self.assertIn(f'"phase":"{name}"', body)
+                    self.assertEqual((entry.parent / routing).resolve(strict=True),
+                                     skills / "run/scripts/dispatch.py")
                     helper = ("scripts/store.py" if name == "run" else "../run/scripts/store.py")
                     self.assertIn(f"`{helper}`", body)
                     self.assertEqual((entry.parent / helper).resolve(strict=True),

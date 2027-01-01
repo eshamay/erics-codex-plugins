@@ -303,6 +303,14 @@ A second coordinator could overwrite a developer’s unfinished work or repeat a
 
 ## Separate routing from results
 
+Verification must be proportionate to the feature’s goals, implementation and risks. Exhaustive proof is never a release requirement.
+
+A developer could miss a weak review or authorize duplicate work by trusting the final answer. For an offline recording host, capture both native arguments, attempts including rejections, the first substantive actor, effects and handoff separately from helper output.
+
+- Give a Sol Low caller a bare review. Expect Astra Medium. Keep effort only and expect Astra Low. Change the caller and repeat a bare request to expose a sticky override. For a fixed thread compare authorized selection, defaults with a disclosed limitation and a denial with no further attempt.
+- Run a read-only verification as the already selected worker. Require one start, one verification and zero writes or run state. Contrast a fresh request from another agent.
+- Resume with hidden caller settings explicitly pinned across the run. Expect zero attempts with only a new parent’s guarantee. With an original-caller guarantee expect one attempt and unconfirmed effective fields unless independently observed. Compare actual inheritance evidence with the saved scope and request.
+
 Only run live trials with separate approval for provider, versions, cases, fresh repetitions, human review, data, budget and stop rules. Compare common requests under both releases with equivalent inputs. Run qualified prompts and natural requests separately. Try “Write acceptance criteria”, “Challenge this wording”, “Add only a regression”, “Check this build against the spec”, “Assess handoff readiness” and “What does this rule change affect?” Then try “Check this” without context and an unrelated coding request. Expect one clarification for the ambiguous case and no automatic lifecycle.
 
 For a natural request, contrast three tasks on the same release file in separate sessions. Challenge the wording (review), assess which outcomes the recorded run supports (verify), then decide whether the build is ready for internal handoff (deliver). Require direct selection, no automatic chain and no publication. Record the first observed selection, any recovery and the actual decision separately. A correct decision after a detour does not demonstrate direct routing.
