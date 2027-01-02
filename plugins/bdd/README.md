@@ -156,6 +156,24 @@ my-app/
 - Keep all new BDD files under the app’s `bdd/`, including dedicated reports and attachments. Disable or redirect runner output that would escape. Check real parents, permissions, traversal, collisions and links including dangling and hard links. Reject unsafe destinations, including a requested fallback in `docs/`. Offer an in-tree path or answer inline.
 - Assume a public clone. Save synthetic inputs and redacted observations. Omit secrets, personal details, transcripts, machine paths, raw logs and private screenshots. Ignore rules cannot protect tracked data. Check that a teammate can retrieve each linked file. Describe gaps when evidence cannot safely be shared.
 
+## Keep skill entries small
+
+Codex 0.180.0 injects at most 8,000 bytes per skill. This plugin reserves 1,000
+bytes of headroom. Keep each complete `SKILL.md` at **7,000 UTF-8 bytes or less**,
+including front matter. Run `python3 -B -m unittest discover -s tests` from
+the plugin directory before shipping a change.
+
+Keep entry safeguards, essential decisions, outputs and stop conditions in the
+entry. Put detailed procedures beside the skill and link to the relevant section
+at the decision that needs it. For example, before resuming a run, read
+[Resumption](skills/run/protocol.md#resumption) to identify the exact checkpoint.
+Use [project file checks](skills/run/files.md) for shared read and save rules.
+Keep links relative so they work after installation. If a required section is
+missing, identify it and hold the dependent action.
+
+The [loading exercises](tests/scenarios.md#check-skill-loading) distinguish
+prompt truncation from reading the wrong procedures during a task.
+
 ## Install or refresh
 
 From the collection root, register the checkout once. Skip registration if the marketplace already points there.
@@ -168,7 +186,7 @@ codex plugin list --marketplace erics-codex-plugins --available --json
 codex plugin add bdd@erics-codex-plugins
 ```
 
-For an upgrade, run `codex plugin remove bdd@erics-codex-plugins` before the add command. Check for version `0.6.0` with `codex plugin list --marketplace erics-codex-plugins --json` and start a fresh session in your app. See the [acceptance exercises](tests/scenarios.md) for offline checks and separate routing trials.
+For an upgrade, run `codex plugin remove bdd@erics-codex-plugins` before the add command. Check for version `0.6.1` with `codex plugin list --marketplace erics-codex-plugins --json` and start a fresh session in your app. See the [acceptance exercises](tests/scenarios.md) for offline checks and separate routing trials.
 
 ## Migrating from 0.1.0
 

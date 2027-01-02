@@ -1,6 +1,6 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "bdd",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Coordinate feature delivery with subagents or use individual skills to define, review, implement, verify, assess readiness and trace rule changes."
 }
