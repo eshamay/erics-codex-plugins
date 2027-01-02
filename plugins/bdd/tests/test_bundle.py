@@ -21,10 +21,28 @@ RESULTS = {
     "run": "runs/<run-id>/state.json",
 }
 SKILLS = set(RESULTS)
+ENTRY_BUDGET = 7_000
 COMMAND = re.compile(r"\$bdd:([\w-]+)")
 HANDOFF = re.compile(r"""\$bdd:([\w-]+)\s+(["'])bdd/features/[a-z0-9]+(?:-[a-z0-9]+)*/spec\.md\2""")
 REFERENCES = {"define": "feature.md", "verify": "evidence.md"}
 LINK = re.compile(r"\[[^\]\n]*\]\(([^)]+)\)")
+
+
+def check_entry_size(entry):
+    size = len(entry.read_bytes())
+    if size > ENTRY_BUDGET:
+        raise AssertionError(f"{entry.parent.name}/SKILL.md: {size} bytes exceeds {ENTRY_BUDGET}")
+
+
+def heading_ids(document):
+    """Simple ATX headings used as link targets in this bundle."""
+    fenced = False
+    for line in document.read_text(encoding="utf-8").splitlines():
+        if line.startswith("```"):
+            fenced = not fenced
+        if not fenced and re.match(r"^#{1,6} ", line):
+            title = line.lstrip("# ").strip().lower()
+            yield re.sub(r"[^\w -]", "", title).replace(" ", "-")
 
 
 class BundleTests(unittest.TestCase):
@@ -34,6 +52,36 @@ class BundleTests(unittest.TestCase):
             mode = path.lstat().st_mode
             self.assertTrue(stat.S_ISDIR(mode) or stat.S_ISREG(mode), path)
 
+    def test_entry_budget(self):
+        for entry in (PACKAGE / "skills").glob("*/SKILL.md"):
+            with self.subTest(skill=entry.parent.name):
+                check_entry_size(entry)
+
+    def test_entry_budget_counts_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            entry = Path(tmp) / "example" / "SKILL.md"
+            entry.parent.mkdir()
+            prefix = "---\nname: example\ndescription: Example\n---\n\n# Café\n".encode()
+            entry.write_bytes(prefix.ljust(7000))
+            check_entry_size(entry)
+            entry.write_bytes(entry.read_bytes() + b"x")
+            with self.assertRaisesRegex(AssertionError, "example/SKILL.md: 7001 bytes exceeds 7000"):
+                check_entry_size(entry)
+
+    def test_missing_procedure_or_heading(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            entry = root / "SKILL.md"
+            entry.write_text("Before resuming, read [recovery](guide.md#resume).")
+            with self.assertRaises(FileNotFoundError):
+                self.check_links(root, entry, set())
+            guide = root / "guide.md"
+            guide.write_text("# Start\n```\n## Resume\n```\n")
+            with self.assertRaisesRegex(AssertionError, "resume"):
+                self.check_links(root, entry, set())
+            guide.write_text("## Resume\n")
+            self.check_links(root, entry, set())
+
     def test_run_entry_point(self):
         folder = PACKAGE / "skills" / "run"
         self.assertTrue((folder / "SKILL.md").is_file(), "missing run skill")
@@ -42,7 +90,7 @@ class BundleTests(unittest.TestCase):
     def test_manifest_and_commands(self):
         manifest = json.loads((PACKAGE / "plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["name"], "bdd")
-        self.assertEqual(manifest["version"], "0.6.0")
+        self.assertEqual(manifest["version"], "0.6.1")
         self.assertNotIn("skills", manifest)
         self.assertFalse((PACKAGE / ".codex-plugin/plugin.json").exists())
 
@@ -66,13 +114,18 @@ class BundleTests(unittest.TestCase):
         content = document.read_text(encoding="utf-8")
         self.assertTrue(content.strip(), document)
         direct = set()
+        if document.suffix != ".md":
+            return direct  # Linked scripts may contain Markdown test fixtures.
         for link in LINK.findall(content):
-            path = link.split("#", 1)[0]
+            path, _, fragment = link.partition("#")
+            target = document
             if path:
                 self.assertFalse(Path(path).is_absolute(), link)
                 target = (document.parent / path).resolve(strict=True)
                 direct.add(target)
                 self.check_links(root, target, seen)
+            if fragment:
+                self.assertIn(fragment, set(heading_ids(target)), f"{document}: {link}")
         return direct
 
     def test_relocated_skills(self):
@@ -87,6 +140,7 @@ class BundleTests(unittest.TestCase):
                              references)
             self.assertEqual(set(root.rglob("SKILL.md")), entries)
             self.check_links(root, root / "README.md", set())
+            reachable = set()
             for entry in entries:
                 name = entry.parent.name
                 with self.subTest(skill=name):
@@ -116,7 +170,9 @@ class BundleTests(unittest.TestCase):
                                      skills / "run/scripts/store.py")
                     self.assertIn("read_input(path)", body)
                     self.assertIn("permitted in-root links", body)
-                    direct = self.check_links(root, entry.resolve(strict=True), set())
+                    seen = set()
+                    direct = self.check_links(root, entry.resolve(strict=True), seen)
+                    reachable.update(seen)
                     if name in REFERENCES:
                         self.assertIn(entry.parent / "references" / REFERENCES[name], direct)
                     examples = {skill for skill, _ in HANDOFF.findall(body)}
@@ -129,6 +185,8 @@ class BundleTests(unittest.TestCase):
                     filename = r"(?:<id>|YYYY-MM-DD-NN)\.md" if result.endswith("/") else ""
                     self.assertRegex(body, rf"`{home}{re.escape(result)}{filename}`")
 
+            self.assertEqual(set(skills.rglob("*.md")) - reachable, set(),
+                             "Every supporting Markdown file needs a route from an entry")
 
     def test_pilot_embedded_policy_and_dependencies(self):
         with tempfile.TemporaryDirectory() as tmp:

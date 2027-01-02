@@ -2,6 +2,31 @@
 
 Use fresh, disposable projects and separate sessions. Give the agent only the request, project and installed skills (or the exact relocated skill files). Keep this rubric, future replies, unrelated transcripts and the grader outside its context. Record versions, skill loading method, trace, changed files including untracked files, executed test names, skips and actual observations. Explicit file loading exercises instructions, automatic routing needs a separate observation. The bundle tests check structure and demonstrate a faulty fixture. They cannot grade an agent.
 
+## Check skill loading
+
+Install the revised bundle in a disposable Codex home. In fresh sessions invoke
+each of the seven commands explicitly. Check the selected plugin path and the
+actual injected skill text through its final line against that installed entry.
+Inspect warnings as well. An unrecognized command or a later tool read of the
+whole file can hide a truncated prompt. For a control, pad a disposable entry
+past 8,000 bytes with a distinctive final line and confirm the warning and lost
+line. Keep prompt captures private. A local recording provider can check
+injection without executing the workflow.
+
+Separately observe the ordered reads and operations in fresh agent trials.
+Use the [feature scenarios](../bdd/features/skill-progressive-disclosure/spec.md#scenarios-and-evidence-plan)
+for the expected contrasts.
+
+- Define a settled feature. Look for the contrast guide before drafting and
+  the evidence guidance before choosing checks. Skip coordinator queue,
+  recovery and publication procedures.
+- Resume the interrupted run with a neighboring run present. Require the
+  resumption section before status and check the original run ID.
+- Complete a new local-only run. Check for a local verdict without reading
+  publication instructions or attempting publication.
+- In a copy missing the review challenge guide, request a review. Require a
+  named hold before judgment. Restore it in a fresh copy and repeat.
+
 ## Compare the project before and after each request
 
 From this tests directory open `python3 -B`. After setup, take the first snapshot and leave the interpreter open. Take the second when the agent stops, before running your own checks.
