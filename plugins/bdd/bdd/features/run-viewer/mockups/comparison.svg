@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="742" viewBox="0 0 1560 742" role="img" aria-labelledby="title desc">
+<title id="title">Three ways to inspect the same verification failure</title>
+<desc id="desc">A phase tree, a wave timeline and a vertical stepper each show task 3.1 with a defect and task 3.2 still running. The same report is selected in all three panes.</desc>
+<style>
+text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #ecf3fa }
+.line { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace; font-size: 17px }
+.kicker { font-size: 14px; letter-spacing: 2px; font-weight: bold; fill: #6ed7df }
+.heading { font-size: 23px; font-weight: 600 }
+.note { font-size: 16px; fill: #b4c4d6 }
+</style>
+<rect width="1560" height="742" fill="#0a101b"/>
+<text x="40" y="45" class="kicker">RUN VIEWER   /   DESIGN REVIEW                                     </text>
+<text x="40" y="96" font-size="36" font-weight="600">One defect, one check still running</text>
+<text x="40" y="130" class="note">The same report is selected in three 40-column layouts. The blue highlight follows the reader. Cyan marks active work.</text>
+<g transform="translate(40 0)">
+<text x="0" y="190" class="heading"><tspan fill="#6ed7df">A</tspan>   Phase tree</text>
+<rect y="211" width="480" height="421" rx="12" fill="#121d2c" stroke="#304257"/>
+<text class="line" x="24" y="246" xml:space="preserve" style="fill:#f1f5fa">seat-preview / amber           BROWSE</text>
+<text class="line" x="24" y="269" xml:space="preserve" style="fill:#7bdce8">Verify   1 running   <tspan fill="#ffcd70">1 issue</tspan></text>
+<path d="M22 287h436" stroke="#37495b"/>
+<text class="line" x="24" y="315" xml:space="preserve" style="fill:#88dbb3">  ▸ + Review                      done</text>
+<text class="line" x="24" y="338" xml:space="preserve" style="fill:#88dbb3">  ▸ + Implement                   done</text>
+<text class="line" x="24" y="361" xml:space="preserve" style="fill:#7bdce8">  ▾ * Verify                1 run  <tspan fill="#ffcd70">1 !</tspan></text>
+<text class="line" x="24" y="384" xml:space="preserve" style="fill:#ff9594">    ▾ x 3.1  Availability       defect</text>
+<rect x="15" y="390" width="450" height="23" rx="4" fill="#29456a"/><path d="M17 390v23" stroke="#95bfef" stroke-width="4"/>
+<text class="line" x="24" y="407" xml:space="preserve" style="fill:#ffffff">          2027-01-02-01.md</text>
+<text class="line" x="24" y="430" xml:space="preserve" style="fill:#7bdce8">      * 3.2  Reservations      running</text>
+<text class="line" x="24" y="453" xml:space="preserve" style="fill:#afbdce">    · Deliver                  planned</text>
+<text class="line" x="24" y="499" xml:space="preserve" style="fill:#d5e2ed">  ▸   Feature documents</text>
+<text class="line" x="24" y="605" xml:space="preserve" style="fill:#acc3d8">Enter open   h back   f follow   ? help</text>
+<text x="0" y="672" class="note">Compare branches and open evidence in place.</text></g>
+<g transform="translate(540 0)">
+<text x="0" y="190" class="heading"><tspan fill="#6ed7df">B</tspan>   Wave timeline</text>
+<rect y="211" width="480" height="421" rx="12" fill="#121d2c" stroke="#304257"/>
+<text class="line" x="24" y="246" xml:space="preserve" style="fill:#f1f5fa">seat-preview / amber           BROWSE</text>
+<text class="line" x="24" y="269" xml:space="preserve" style="fill:#7bdce8">Verify   1 running   <tspan fill="#ffcd70">1 issue</tspan></text>
+<path d="M22 287h436" stroke="#37495b"/>
+<text class="line" x="24" y="315" xml:space="preserve" style="fill:#88dbb3">  ▸ 01  + Review cleared</text>
+<text class="line" x="24" y="338" xml:space="preserve" style="fill:#88dbb3">  ▸ 02  + Implementation built</text>
+<text class="line" x="24" y="361" xml:space="preserve" style="fill:#7bdce8">  ▾ 03  * Verification started</text>
+<text class="line" x="24" y="384" xml:space="preserve" style="fill:#d5e2ed">    │   ~ 2 tasks queued</text>
+<text class="line" x="24" y="407" xml:space="preserve" style="fill:#7bdce8">    ├   * 3.1 Availability started</text>
+<text class="line" x="24" y="430" xml:space="preserve" style="fill:#7bdce8">    ├   * 3.2 Reservations started</text>
+<text class="line" x="24" y="453" xml:space="preserve" style="fill:#ff9594">    └ ▾ x 3.1 Defect reported</text>
+<rect x="15" y="459" width="450" height="23" rx="4" fill="#29456a"/><path d="M17 459v23" stroke="#95bfef" stroke-width="4"/>
+<text class="line" x="24" y="476" xml:space="preserve" style="fill:#ffffff">            2027-01-02-01.md</text>
+<text class="line" x="24" y="522" xml:space="preserve" style="fill:#afbdce">  NEXT  · Deliver planned</text>
+<text class="line" x="24" y="545" xml:space="preserve" style="fill:#d5e2ed">  ▸ Feature documents</text>
+<text class="line" x="24" y="605" xml:space="preserve" style="fill:#acc3d8">Enter open   h back   f follow   ? help</text>
+<text x="0" y="672" class="note">Trace the order of claims, retries and results.</text></g>
+<g transform="translate(1040 0)">
+<text x="0" y="190" class="heading"><tspan fill="#6ed7df">C</tspan>   Vertical stepper</text>
+<rect y="211" width="480" height="421" rx="12" fill="#121d2c" stroke="#304257"/>
+<text class="line" x="24" y="246" xml:space="preserve" style="fill:#f1f5fa">seat-preview / amber           BROWSE</text>
+<text class="line" x="24" y="269" xml:space="preserve" style="fill:#7bdce8">Verify   1 running   <tspan fill="#ffcd70">1 issue</tspan></text>
+<path d="M22 287h436" stroke="#37495b"/>
+<text class="line" x="24" y="315" xml:space="preserve" style="fill:#88dbb3">    +── Review                   clear</text>
+<text class="line" x="24" y="338" xml:space="preserve" style="fill:#88dbb3">    +── Implement                built</text>
+<text class="line" x="24" y="361" xml:space="preserve" style="fill:#7bdce8">    *── Verify ▾            1 run  <tspan fill="#ffcd70">1 !</tspan></text>
+<text class="line" x="24" y="384" xml:space="preserve" style="fill:#afbdce">    ·   Deliver                planned</text>
+<text class="line" x="24" y="407" xml:space="preserve" style="fill:#d5e2ed">  ▸ Feature documents</text>
+<text class="line" x="24" y="430" xml:space="preserve" style="fill:#d5e2ed">── VERIFY / WAVE 3 ─────────────────────</text>
+<text class="line" x="24" y="453" xml:space="preserve" style="fill:#ff9594">  ▾ x 3.1 Availability          defect</text>
+<rect x="15" y="459" width="450" height="23" rx="4" fill="#29456a"/><path d="M17 459v23" stroke="#95bfef" stroke-width="4"/>
+<text class="line" x="24" y="476" xml:space="preserve" style="fill:#ffffff">        2027-01-02-01.md</text>
+<text class="line" x="24" y="499" xml:space="preserve" style="fill:#7bdce8">    * 3.2 Reservations         running</text>
+<text class="line" x="24" y="605" xml:space="preserve" style="fill:#acc3d8">Enter open   h back   f follow   ? help</text>
+<text x="0" y="672" class="note">Keep the route visible above one set of details.</text></g>
+<text x="40" y="719" font-size="13" style="fill:#94a9c2">SYNTHETIC RUN     /     seat-preview     /     amber                                              DESIGN PROPOSALS     ·     STATIC ILLUSTRATION</text></svg>

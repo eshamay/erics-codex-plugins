@@ -1,0 +1,12 @@
+#!/usr/bin/env python3
+"""Launch the optional BDD phase tree without writing bytecode into the plugin."""
+import sys
+
+sys.dont_write_bytecode = True
+
+if __name__ == "__main__":
+    try:
+        from viewer_ui import main
+    except ImportError:
+        sys.exit("Viewer unavailable. Check the plugin and install requirements-viewer.txt in your viewer environment.")
+    sys.exit(main())

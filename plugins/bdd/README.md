@@ -55,6 +55,36 @@ $bdd:run resume "bdd/features/preview-seat/spec.md"
 
 If several runs share the agreement, append the run ID from the checkpoint to your request, for example `run ID preview-01`. A second resume reports the active run without starting another worker. After an interruption, the coordinator reconciles outstanding actions and rechecks the candidate before reusing evidence. A restart cannot clear a denial or reset the correction limit.
 
+## Watch a run in Rex
+
+The optional Textual viewer shows one recorded execution or an expected roadmap. The coordinator works without it. Install the UI once from this plugin directory in a separate environment, outside the projects you inspect.
+
+```sh
+export BDD_VIEW_HOME="$PWD/skills/run/scripts"
+python3 -m venv "$HOME/.venvs/bdd-view"
+export BDD_VIEW_PYTHON="$HOME/.venvs/bdd-view/bin/python3"
+"$BDD_VIEW_PYTHON" -m pip install -r "$BDD_VIEW_HOME/requirements-viewer.txt"
+export PATH="$HOME/.venvs/bdd-view/bin:$BDD_VIEW_HOME:$PATH"
+```
+
+Keep the script directory and environment available. Set the same absolute `BDD_VIEW_PYTHON` in the environment that starts Codex in Rex. Automatic launch uses the runner's adjacent `bdd-view` script and falls back to the runner's Python if the variable is unset. Rex needs its `rex` command available, and opening Markdown needs `rexidian`. No launch installs packages. To include headless viewer journeys in the project checks, run `python3 -B -m unittest discover -s tests` here with the viewer environment first on `PATH`.
+
+From a work pane in your project, try any of these.
+
+```sh
+"$BDD_VIEW_PYTHON" -B "$BDD_VIEW_HOME/bdd-view"
+bdd-view setup
+bdd-view ./workflow
+bdd-view workflow/bdd/features/setup/spec.md --run amber
+bdd-view --session SESSION --block WORK
+```
+
+A manual launch opens a narrow pane on the right and keeps focus on work. Supply full session and work block IDs when the caller is ambiguous. The picker searches below the launch directory. A bare slug opens one unique match. Choose among duplicates before selecting a run, or use a feature path. Prefix a directory with `./` to force a narrower search. A successful new run or explicit resume uses a focused half-width pane and follows current work. An existing viewer of the same execution in that window can be reused.
+
+Use **j/k** to move, **h/l** to fold or expand, **Enter** to toggle or read a document below work, and **i** to see a full label. Search across folds with **/**, step with **n/N** and restore with **Esc**. Movement pauses follow. **f** toggles it. The tree still refreshes about once a second. **r** chooses another run, **Backspace** returns to all features, **?** shows the remaining keys and **q** closes only the viewer.
+
+Run outcomes describe the recorded candidate. A stale tree keeps the last good observation and disables document opens. Changed or unverified reports require **y** to open the current file. Rexidian may reload subsequent edits. Browsing never starts, resumes or stops an execution.
+
 ## Use individual skills
 
 ```text
@@ -186,7 +216,7 @@ codex plugin list --marketplace erics-codex-plugins --available --json
 codex plugin add bdd@erics-codex-plugins
 ```
 
-For an upgrade, run `codex plugin remove bdd@erics-codex-plugins` before the add command. Check for version `0.6.1` with `codex plugin list --marketplace erics-codex-plugins --json` and start a fresh session in your app. See the [acceptance exercises](tests/scenarios.md) for offline checks and separate routing trials.
+For an upgrade, run `codex plugin remove bdd@erics-codex-plugins` before the add command. Check for version `0.7.0` with `codex plugin list --marketplace erics-codex-plugins --json` and start a fresh session in your app. See the [acceptance exercises](tests/scenarios.md) for offline checks and separate routing trials.
 
 ## Migrating from 0.1.0
 
