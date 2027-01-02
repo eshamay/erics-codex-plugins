@@ -4,7 +4,7 @@ from functools import partial
 import json
 import re
 import sys
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 from uuid import uuid4
 
 from dispatch import fields, matches, observe, prepare, settings, validate_pins
@@ -679,9 +679,23 @@ def execute(spec, action, d):
             return {"select_run": choices}
         run_id = choices[0]
     try:
-        return transition(feature, spec, action, d, run_id)
+        result = transition(feature, spec, action, d, run_id)
     except Conflict as exc:
         return exc.result
+
+    # The transaction has closed. Only the coordinator supplies the invocation
+    # context, including null for an unknown origin on explicit resume.
+    if (action == "start" or (action == "resume" and "viewer" in d)) and (
+            "queue" in result and "failed_action" not in result):
+        try:
+            if not d.get("viewer") or not Path(__file__).with_name("viewer_rex.py").is_file():
+                raise ValueError("viewer unavailable")
+            from viewer_rex import automatic
+            automatic(d["viewer"], Path.cwd() / feature, result["run"])
+        except Exception:
+            # No optional integration failure may turn a commit into a failed reply.
+            result["viewer_notice"] = "Viewer unavailable or launch unconfirmed. Check the Rex layout."
+    return result
 
 
 def transition(feature, spec, action, d, run_id):

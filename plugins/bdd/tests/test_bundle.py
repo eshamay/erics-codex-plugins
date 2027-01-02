@@ -90,7 +90,7 @@ class BundleTests(unittest.TestCase):
     def test_manifest_and_commands(self):
         manifest = json.loads((PACKAGE / "plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["name"], "bdd")
-        self.assertEqual(manifest["version"], "0.6.1")
+        self.assertEqual(manifest["version"], "0.7.0")
         self.assertNotIn("skills", manifest)
         self.assertFalse((PACKAGE / ".codex-plugin/plugin.json").exists())
 
