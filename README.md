@@ -6,6 +6,7 @@ Install individual plugins from one local [marketplace](.agents/plugins/marketpl
 - [Diagrams](plugins/diagrams/README.md) draws editable diagrams and hand-sketched SVGs with `$diagrams:excalidraw`.
 - [Plan and handoff](plugins/plan-and-handoff/README.md) turns a brief into a plan and a kickoff for a fresh execution session.
 - [Learning](plugins/learning/README.md) helps developers learn unfamiliar topics. Use `$learning:ramp-up` for a knowledge base and an illustrated tutorial. Invoke `$learning:challenge` separately for practice. Install Diagrams for editable figures.
+- [Workflow](plugins/workflow/README.md) captures ideas and session plans in Notion, retrieves notes and files completed or archived work.
 
 ## Install from a local checkout
 
@@ -18,13 +19,14 @@ codex plugin marketplace list
 codex plugin list --marketplace erics-codex-plugins --available --json
 ```
 
-Check that the marketplace points to this checkout and the listing includes `plan-and-handoff`, `learning`, `bdd` and `diagrams`. Run the line for the plugin you want, then start a fresh Codex session and follow its README.
+Check that the marketplace points to this checkout and the listing includes `plan-and-handoff`, `learning`, `bdd`, `diagrams` and `workflow`. Run the line for the plugin you want, then start a fresh Codex session and follow its README.
 
 ```sh
 codex plugin add plan-and-handoff@erics-codex-plugins
 codex plugin add learning@erics-codex-plugins
 codex plugin add bdd@erics-codex-plugins
 codex plugin add diagrams@erics-codex-plugins
+codex plugin add workflow@erics-codex-plugins
 ```
 
 ## Refresh a plugin

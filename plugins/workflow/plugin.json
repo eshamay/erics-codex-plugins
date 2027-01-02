@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "workflow",
+  "version": "0.1.0",
+  "description": "Capture development ideas and session plans in a private Notion backlog, retrieve notes, and file completed or archived work."
+}
